@@ -1,0 +1,14 @@
+item,value
+rows,25558
+columns,12
+numeric columns,8
+categorical/identifier columns,4
+categorical columns with exactly two values,I_COMMODITY
+earliest month,2018-01
+latest month,2026-09
+duplicated identifiers (CTY_CODE + I_COMMODITY + time),0
+rows for totals or groupings (not individual countries),4224
+rows for individual countries,21334
+rows where air and vessel weight are both zero,4688
+rows where GEN_QY1_MO is zero (share),100%
+row count stated on the source page,not stated

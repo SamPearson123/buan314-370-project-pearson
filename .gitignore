@@ -1,0 +1,51 @@
+# --- Temporary files ---
+*.tmp
+*.temp
+*.bak
+*~
+.Rhistory
+.RData
+.Rapp.history
+.Rproj.user/
+*.Rproj.user
+.quarto/
+.ipynb_checkpoints/
+__pycache__/
+
+# LaTeX build clutter (the compiled PDF is kept)
+*.aux
+*.log
+*.out
+*.toc
+*.synctex.gz
+*.fls
+*.fdb_latexmk
+
+# --- Scratch folder for quick trials ---
+scratch/
+
+# --- Operating-system clutter ---
+.DS_Store
+Thumbs.db
+desktop.ini
+ehthumbs.db
+
+# --- Passwords and keys ---
+.Renviron
+.env
+.env.*
+*.key
+*.pem
+*.secret
+secrets/
+credentials*
+*password*
+*api_key*
+
+# --- Large files ---
+# Git cannot ignore by size. The .githooks/pre-commit script blocks any file over 50 MB.
+# Activate it once with:  git config core.hooksPath .githooks
+# Common large-file extensions are ignored as a partial backstop:
+*.zip
+*.gz
+*.tar

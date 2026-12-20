@@ -1,0 +1,13 @@
+column,pct_missing,pct_exact_zero,numeric_looking,distinct_values,kind,dictionary
+CTY_CODE,0,0,FALSE,216,categorical/identifier,4-character Country Code
+CTY_NAME,0,0,FALSE,216,categorical/identifier,50-character Country Name
+GEN_VAL_MO,0,17.95,TRUE,18722,numeric,"15-digit General Imports, Total Value"
+GEN_QY1_MO,0,100,TRUE,1,numeric,"15-digit General Imports, Quantity 1"
+GEN_CHA_MO,0,19.86,TRUE,13914,numeric,"15-digit General Imports, Charges"
+GEN_CIF_MO,0,17.95,TRUE,18903,numeric,"15-digit General Imports, CIF Value"
+CAL_DUT_MO,0,21.76,TRUE,14454,numeric,"15-digit Imports for Consumption, Calculated Duty"
+DUT_VAL_MO,0,21.73,TRUE,17291,numeric,"15-digit Imports for Consumption, Dutiable Value"
+AIR_WGT_MO,0,23.5,TRUE,9820,numeric,15-digit Air Shipping Weight
+VES_WGT_MO,0,42.6,TRUE,11567,numeric,15-digit Vessel Shipping Weight
+time,0,0,FALSE,105,categorical/identifier,ISO-8601 Date/Time value
+I_COMMODITY,0,0,TRUE,2,categorical/identifier,"2-, 4-, 6-, or 10-character Import Harmonized Code"
