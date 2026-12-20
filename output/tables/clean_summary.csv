@@ -1,0 +1,11 @@
+item,value
+final rows,16656
+final columns,20
+unit_value_kg blank (customs value zero),0
+duty_rate blank (dutiable value zero),1016
+unit_value_lag12 blank,3780
+rise_5pct = 1 (yes),5668
+rise_5pct = 0 (no),7208
+rise_5pct blank,3780
+distinct countries,194
+output file size (MB),2.91

@@ -1,0 +1,6 @@
+step,script,what_changed,rows_before,rows_after,rows_removed
+0,03_clean.R,Read raw file; converted the 8 numeric columns from text to numbers (no rows changed),25558,25558,0
+1,03_clean.R,Removed rows for totals and country groupings; kept individual countries,25558,21334,4224
+2,03_clean.R,Created weight_kg (air + vessel); removed rows where weight_kg is zero,21334,16656,4678
+3,03_clean.R,"Created unit_value_kg, freight_per_kg, landed_cost_kg, duty_rate (blank where the denominator condition fails; no rows removed)",16656,16656,0
+4,03_clean.R,"Created unit_value_lag12, yoy_change, rise_5pct (blank where no value exists for the same month a year earlier; no rows removed)",16656,16656,0
