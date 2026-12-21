@@ -56,7 +56,7 @@ v("hs_code", "`I_COMMODITY`", "I_COMMODITY", "not applicable", "610910 or 620342
 v("garment", "`I_COMMODITY`", NA, "not applicable", "T-shirts or Trousers",
   function(x) x %in% c("T-shirts", "Trousers"),
   "Created: T-shirts if `hs_code` is 610910, Trousers if 620342 (plan item 12).",
-  "The two names are the analyst's labels, not official HTS names (full HTS names still UNVERIFIED in `data_provenance.md`).")
+  "Short labels chosen by the analyst. They match the HTS product descriptions of 6109.10 and 6203.42 in the 2012 and 2010 editions (see `data_provenance.md`); the current edition was not read.")
 v("month", "`time`", "time", "calendar month, stored as the first day of the month",
   "first day of a month from 2018-01 to 2026-09",
   function(x) x >= as.Date("2018-01-01") & x <= as.Date("2026-09-01") & format(x, "%d") == "01",
