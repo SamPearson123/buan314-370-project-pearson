@@ -74,7 +74,7 @@ If a script fails, the master script stops, shows the last lines of that script'
 | `output/figure_colors.json` | The project's colors, written by `scripts/11_figure_style.R` and used by the interactive report. |
 | `report/static/` | LaTeX source of the static report (`main.tex`, `sections/`, `references.bib`), the tables and numbers that script 18 writes into `generated/`, copies of the figures, and the compiled PDF. |
 | `presentation/` | Slides (PDF) and the recording link. |
-| `docs/` | The interactive report (`index.html`), served by GitHub Pages, and its data file (`interactive_data.json`, written by script 19). |
+| `docs/` | The interactive report (`index.html`, hand-written; script 19 fills its marked blocks), served by GitHub Pages, and its data file (`interactive_data.json`, written by script 19). |
 | `scratch/` | Throwaway trials; not part of the analysis and not tracked by git. |
 | `CLAUDE.md` | The working rules for the AI assistant. |
 
@@ -104,7 +104,7 @@ Run order is the order in the table. All scripts are run from the project folder
 | 16 | `16_predict_cases.R` | Predictions from both models for three cases, flagged when a predictor value lies outside the data, with the arithmetic for one case. | analysis file | `output/tables/q16a_case_predictions.csv`, `output/tables/q16b_case_arithmetic.txt` | readr, dplyr |
 | 17 | `17_record_versions.R` | Records the R version and the version of every package the scripts load (found by reading the scripts' code), and lists any package that is loaded but missing from the record. | the scripts | `documentation/software_versions.txt`, `documentation/software_versions.csv` | none |
 | 18 | `18_report_inputs.R` | Builds the inputs of the static report from the saved tables: one LaTeX file of numbers (each read or computed from a table, with its source listed), the report's tables, and copies of the nine figures it uses. Reads only. | the tables, the analysis file, codebook, wrangling log, proposal | `report/static/generated/` (numbers, `numbers_sources.csv`, 9 table files), `report/static/figures/` | none |
-| 19 | `19_interactive_data.R` | Builds the data for the interactive report's views (Figures 4, 8, 9, 11, 5 and 12 and the explorer) from the analysis file as one JSON file, rounded to 4 decimals, with Figure 5 as a fixed random sample of 4,000 rows. Compares one number per view with `output/tables` and stops if any differs. | the analysis file, codebook, `output/tables` | `docs/interactive_data.json` | readr, dplyr, jsonlite |
+| 19 | `19_interactive_data.R` | Builds the data for the interactive report's views (Figures 4, 8, 9, 11, 5 and 12 and the explorer) from the analysis file as one JSON file, rounded to 4 decimals, with Figure 5 as a fixed random sample of 4,000 rows. Compares one number per view with `output/tables` and stops if any differs. Also writes the colors, numbers, tables and data into the marked blocks of `docs/index.html` and checks that the page loads nothing from the web. | the analysis file, codebook, `output/tables`, `output/figure_colors.json`, `report/static/generated` | `docs/interactive_data.json`, marked blocks of `docs/index.html` | readr, dplyr, jsonlite |
 
 Scripts that rewrite a file in `documentation/` (04, 06, 08, 17) replace only the part they generate. The wrangling log, the plans, the prompt log and the postmortem are written by hand and are never changed by a script.
 

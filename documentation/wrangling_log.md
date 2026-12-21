@@ -35,7 +35,7 @@ Accounting: 25,558 raw rows - 4,224 (groupings) - 4,678 (zero weight) = 16,656 r
 
 ## Steps from `scripts/19_interactive_data.R` (data for the interactive HTML report)
 
-This script reads `data/processed/apparel_imports_analysis.csv` and writes `docs/interactive_data.json`, the one data file the interactive report uses. It changes no row or column of the processed file. "Rows before" is the number of rows of the processed file that the step reads; "Rows after" is the number of records saved for that view. Every number that is not a whole number is rounded to 4 decimal places (step 19.8).
+This script reads `data/processed/apparel_imports_analysis.csv` and writes `docs/interactive_data.json`, the one data file the interactive report uses. It changes no row or column of the processed file. "Rows before" is the number of rows of the processed file that the step reads; "Rows after" is the number of records saved for that view. Every number that is not a whole number is rounded to 4 decimal places (step 19.8). Step 19.9 changes only the marked blocks of `docs/index.html`.
 
 | Step | Script | What was done | Rows before | Rows after | Reason |
 |---|---|---|---|---|---|
@@ -47,4 +47,5 @@ This script reads `data/processed/apparel_imports_analysis.csv` and writes `docs
 | 19.6 | 19_interactive_data.R | Figure 12. Summarized: the correlation and the number of rows for every pair of the 19 numeric variables (each pair uses the rows where both values exist), 19 by 19 cells. | 16,656 | 361 | Plan, Figure 12 (hover). |
 | 19.7 | 19_interactive_data.R | Explorer. Summarized: for each of the 99 countries, each garment choice (All, T-shirts, Trousers) and each row set (all rows; flagged rows left out), the number of rows and the 25th percentile, median and 75th percentile of `unit_value_kg`; plus 6 overall records (3 garment choices by 2 row sets). Groups with fewer than 30 rows are marked, not dropped. | 16,656 | 594 + 6 | Plan, Explorer. |
 | 19.8 | 19_interactive_data.R | Rounded every number that is not a whole number in the file to 4 decimal places (the same as the saved tables). | none changed | none changed | Keeps the file small; no precision is needed beyond what the tables show. |
+| 19.9 | 19_interactive_data.R | Wrote the colors, the report's numbers (from `report/static/generated/numbers.tex`), tables 1 to 7 (from `report/static/generated/tab_*.tex`) and the data file into the marked blocks of `docs/index.html`, which is otherwise hand-written. Then checked that the page's data block equals the data file and that the page loads nothing from the web. | none changed | none changed | Keeps the page's numbers, tables, colors and data the same as the static report and the data file, so none is typed or pasted by hand. |
 

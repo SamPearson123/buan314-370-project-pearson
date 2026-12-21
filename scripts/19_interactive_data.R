@@ -10,6 +10,7 @@
 #   - Variable names in the file are the project's column names; labels are the codebook labels (documentation/codebook.md).
 #   - The file holds countries, garments and numbers only; there are no identifiers of people. It has no time stamp,
 #     so running the script again gives the same file.
+# It then writes the colors, numbers, tables and data into the marked blocks of docs/index.html (hand-written) and checks the page.
 # At the end the script compares one total or average from each view with the same number in output/tables and
 # stops if any pair differs.
 # Reads data/processed/apparel_imports_analysis.csv, documentation/codebook.md and tables in output/tables.
@@ -245,4 +246,128 @@ s12 <- rd_tab("fig05_sample_rows")
 if (nrow(s12) != N_SAMPLE || any(abs(s12$unit_value_kg - back$fig05_freight_vs_unit_value$points$unit_value_kg) > 10^-DEC) ||
     any(abs(s12$freight_per_kg - back$fig05_freight_vs_unit_value$points$freight_per_kg) > 10^-DEC)) stop("The Figure 5 sample differs from output/tables/fig05_sample_rows.csv")
 cat("Figure 5 sample: the 4,000 rows are the same as in output/tables/fig05_sample_rows.csv (values agree to ", DEC, " decimals).\n", sep = "")
+
+# ---- Write the colors, numbers, tables and data into the marked blocks of docs/index.html ---------------------------------
+# docs/index.html is written by hand. This step changes only the parts between the BEGIN and END markers:
+#   COLORS : the colors, copied from output/figure_colors.json (written by scripts/11_figure_style.R)
+#   n spans: each <span class="n" data-n="NAME"> gets the value of the LaTeX macro \NAME in report/static/generated/numbers.tex
+#   TABLE  : tables 1 to 7, built from report/static/generated/tab_*.tex (the tables of the static report)
+#   DATA   : the data file docs/interactive_data.json, as a <script type="application/json"> block
+# So the page changes whenever the data, the numbers or the colors change, and it is never typed or pasted by hand.
+page_file    <- file.path(out_dir, "index.html")
+numbers_file <- "report/static/generated/numbers.tex"
+colors_file  <- "output/figure_colors.json"
+for (f in c(page_file, numbers_file, colors_file)) if (!file.exists(f)) stop("File not found: ", f, ". Run scripts 11 and 18 first.")
+
+read_text <- function(f) { x <- readChar(f, file.size(f), useBytes = TRUE); Encoding(x) <- "UTF-8"; x }
+page <- read_text(page_file)
+eol  <- if (grepl("\r\n", page, fixed = TRUE)) "\r\n" else "\n"
+as_eol <- function(x) gsub("\n", eol, gsub("\r\n", "\n", x, fixed = TRUE), fixed = TRUE)
+
+set_block <- function(txt, begin, end, content) {
+  nb <- lengths(regmatches(txt, gregexpr(begin, txt, fixed = TRUE))); ne <- lengths(regmatches(txt, gregexpr(end, txt, fixed = TRUE)))
+  if (nb != 1 || ne != 1) stop("docs/index.html must contain the marker ", begin, " once and the marker ", end, " once")
+  b <- regexpr(begin, txt, fixed = TRUE)[1]; e <- regexpr(end, txt, fixed = TRUE)[1]
+  if (e < b) stop("The marker ", end, " comes before ", begin)
+  paste0(substr(txt, 1, b + nchar(begin) - 1), eol, as_eol(content), eol, substr(txt, e, nchar(txt)))
+}
+
+# LaTeX text to HTML text (the few LaTeX forms that numbers.tex and the tab_ files use)
+tex_to_html <- function(v) {
+  v <- gsub("\\xspace", "", v, fixed = TRUE)
+  v <- gsub("\\allowbreak{}", "", v, fixed = TRUE)
+  v <- gsub("&", "&amp;", v, fixed = TRUE); v <- gsub("<", "&lt;", v, fixed = TRUE); v <- gsub(">", "&gt;", v, fixed = TRUE)
+  v <- gsub("$&lt;$", "&lt;", v, fixed = TRUE)
+  v <- gsub("\\\\texttt\\{([^}]*)\\}", "<code>\\1</code>", v)
+  v <- gsub("\\_", "_", v, fixed = TRUE); v <- gsub("\\%", "%", v, fixed = TRUE)
+  v <- gsub("``", "&ldquo;", v, fixed = TRUE); v <- gsub("''", "&rdquo;", v, fixed = TRUE)
+  if (grepl("\\", v, fixed = TRUE)) stop("A LaTeX command is left in: ", v)
+  v
+}
+
+# COLORS
+colors <- fromJSON(colors_file, simplifyVector = FALSE)
+slug <- function(x) gsub("^-+|-+$", "", gsub("[^a-z0-9]+", "-", tolower(as.character(x))))
+css <- c(sprintf("  --bg: %s;", colors$style$background), sprintf("  --text: %s;", colors$style$text), sprintf("  --axis: %s;", colors$style$axis),
+         sprintf("  --grid: %s;", colors$style$grid), sprintf("  --caption: %s;", colors$style$caption))
+for (cat_name in names(colors$categories))
+  for (it in colors$categories[[cat_name]]) css <- c(css, sprintf("  --color-%s-%s: %s;", slug(cat_name), slug(it$value), it$color))
+for (k in c("negative", "zero", "positive")) css <- c(css, sprintf("  --diverging-%s: %s;", k, colors$diverging[[k]]))
+page <- set_block(page, "/* BEGIN:COLORS */", "/* END:COLORS */", paste0("/* Written by scripts/19_interactive_data.R from output/figure_colors.json. */\n:root {\n", paste(css, collapse = "\n"), "\n}"))
+
+# NUMBERS
+nl <- readLines(numbers_file, encoding = "UTF-8", warn = FALSE)
+nl <- nl[grepl("^\\\\newcommand\\{\\\\[A-Za-z]+\\}\\{", nl)]
+num_name  <- sub("^\\\\newcommand\\{\\\\([A-Za-z]+)\\}\\{.*$", "\\1", nl)
+num_value <- vapply(sub("^\\\\newcommand\\{\\\\[A-Za-z]+\\}\\{(.*)\\}$", "\\1", nl), tex_to_html, "", USE.NAMES = FALSE)
+if (anyDuplicated(num_name)) stop("A macro is defined twice in numbers.tex")
+span_re <- '<span class="n" data-n="[A-Za-z0-9]+">.*?</span>'
+spans <- regmatches(page, gregexpr(span_re, page, perl = TRUE))[[1]]
+span_name <- sub('^<span class="n" data-n="([A-Za-z0-9]+)">.*$', "\\1", spans)
+unknown <- setdiff(span_name, num_name)
+if (length(unknown)) stop("The page uses numbers that are not in numbers.tex: ", paste(unique(unknown), collapse = ", "))
+regmatches(page, gregexpr(span_re, page, perl = TRUE)) <-
+  list(sprintf('<span class="n" data-n="%s">%s</span>', span_name, num_value[match(span_name, num_name)]))
+
+# TABLES
+tab_html <- function(name) {
+  f <- file.path("report/static/generated", paste0("tab_", name, ".tex"))
+  if (!file.exists(f)) stop("File not found: ", f)
+  ln <- readLines(f, encoding = "UTF-8", warn = FALSE)
+  spec <- sub("^\\\\begin\\{tabular\\}\\{(.*)\\}$", "\\1", ln[1])
+  al <- regmatches(spec, gregexpr("p\\{[^}]*\\}|[lrc]", spec))[[1]]
+  num <- substr(al, 1, 1) == "r"
+  top <- which(ln == "\\toprule"); mid <- which(ln == "\\midrule"); bot <- which(ln == "\\bottomrule")
+  if (length(top) != 1 || length(mid) != 1 || length(bot) != 1) stop("Unexpected table layout in ", f)
+  cells <- function(l) { x <- strsplit(sub("\\s*\\\\\\\\\\s*$", "", l), " & ", fixed = TRUE)[[1]]; c(x, rep("", length(al) - length(x))) }
+  mk <- function(l, tag) {
+    x <- cells(l)
+    paste0("      <tr>", paste0("<", tag, if_else_class(num), ">", vapply(trimws(x), tex_to_html, ""), "</", tag, ">", collapse = ""), "</tr>")
+  }
+  if_else_class <- function(n) ifelse(n, ' class="num"', "")
+  head_rows <- vapply(ln[(top + 1):(mid - 1)], mk, "", tag = "th", USE.NAMES = FALSE)
+  body_rows <- vapply(ln[(mid + 1):(bot - 1)], mk, "", tag = "td", USE.NAMES = FALSE)
+  paste(c('    <table class="data">', "      <thead>", head_rows, "      </thead>", "      <tbody>", body_rows, "      </tbody>", "    </table>"), collapse = "\n")
+}
+tables <- c("keyvars", "garment", "correlations", "estimates", "fit", "twobytwo", "cases")
+for (tb in tables) page <- set_block(page, paste0("<!-- BEGIN:TABLE ", tb, " -->"), paste0("<!-- END:TABLE ", tb, " -->"), tab_html(tb))
+
+# DATA
+json <- sub("[\r\n]+$", "", read_text(out_file))                    # the file ends with a line break; the page block does not
+json_in_page <- gsub("<!--", "\\u003c!--", gsub("</", "<\\/", json, fixed = TRUE), fixed = TRUE)
+page <- set_block(page, "<!-- BEGIN:DATA -->", "<!-- END:DATA -->",
+                  paste0("<!-- Written by scripts/19_interactive_data.R from docs/interactive_data.json. Do not edit by hand. -->\n",
+                         '<script id="page-data" type="application/json">', json_in_page, "</script>"))
+writeBin(charToRaw(enc2utf8(page)), page_file)
+
+# ---- Check the page: filled, same data as the data file, nothing loaded from the web ---------------------------------------
+page2 <- read_text(page_file)
+spans2 <- regmatches(page2, gregexpr(span_re, page2, perl = TRUE))[[1]]
+d_open <- '<script id="page-data" type="application/json">'
+d_from <- regexpr(d_open, page2, fixed = TRUE)[1] + nchar(d_open)
+d_to   <- regexpr("</script>", substr(page2, d_from, nchar(page2)), fixed = TRUE)[1] + d_from - 2
+dm <- substr(page2, d_from, d_to)
+data_same <- identical(gsub("<\\/", "</", gsub("\\u003c!--", "<!--", dm, fixed = TRUE), fixed = TRUE), json)
+n_tables  <- lengths(regmatches(page2, gregexpr('<table class="data">', page2, fixed = TRUE)))
+b_from <- regexpr(d_open, page2, fixed = TRUE)[1]                            # leave the data block out of the address scan
+b_to   <- d_from + (d_to - d_from + 1) + 8                                    # end of "</script>"
+body_only <- paste0(substr(page2, 1, b_from - 1), substr(page2, b_to + 1, nchar(page2)))
+body_only <- gsub("(?s)<!--.*?-->", "", body_only, perl = TRUE)               # leave comments out
+a_tags    <- regmatches(body_only, gregexpr("<a [^>]*>.*?</a>", body_only, perl = TRUE))[[1]]
+links     <- sub('^<a [^>]*href="([^"]*)".*$', "\\1", a_tags)
+links     <- unique(links[grepl("^[a-z]+://", links)])                         # addresses that are only followed when clicked
+no_a      <- gsub("<a [^>]*>.*?</a>", "", body_only, perl = TRUE)
+loads     <- c(regmatches(no_a, gregexpr("(src|srcset|poster|action|data)=\"[^\"]*\"", no_a))[[1]],
+               regmatches(body_only, gregexpr("<(link|img|iframe|object|embed|source|video|audio|base)[ >]", body_only))[[1]],
+               regmatches(body_only, gregexpr("@import|url\\(|fetch\\(|XMLHttpRequest|importScripts|new WebSocket|sendBeacon", body_only))[[1]],
+               regmatches(no_a, gregexpr("https?://[^ <>\"']+", no_a))[[1]])
+cat("\n=== docs/index.html ===\n")
+cat("Size: ", fmt(file.size(page_file)), " bytes. Numbers filled: ", length(spans2), " (", length(unique(span_name)), " different). Tables written: ", n_tables, ".\n", sep = "")
+cat("Data block identical to ", out_file, ": ", data_same, ".\n", sep = "")
+cat("Addresses the page loads from the internet: ", if (length(loads)) paste(loads, collapse = ", ") else "none", "\n", sep = "")
+cat("Addresses in links that are only followed when clicked:\n"); cat(paste0("  ", links), sep = "\n")
+if (any(grepl(">\u2026</span>", spans2, fixed = TRUE))) stop("A number in docs/index.html was not filled")
+if (!data_same) stop("The data block in docs/index.html differs from docs/interactive_data.json")
+if (n_tables != length(tables)) stop("docs/index.html does not have ", length(tables), " tables")
+if (length(loads)) stop("docs/index.html loads something from the web")
 cat("All checks passed.\n")
