@@ -83,7 +83,10 @@ cat("Rows used:", fmt(n_used), "| estimates (intercept + slopes):", n_est, "\n")
 cat("R-squared:", round(r2, 4), "| adjusted R-squared:", round(adj, 4), "\n")
 
 # ---- Predicted probabilities (no trimming, rounding or capping) --------------------------------------
-n_below <- sum(pred < 0); n_above <- sum(pred > 1)
+# A prediction that is exactly 0 or 1 in theory can come out as -1e-13 or 1.0000000000001 in the computer.
+# Those are rounding noise, not predictions outside zero to one, so a tolerance of one billionth is used.
+TOL <- 1e-9
+n_below <- sum(pred < -TOL); n_above <- sum(pred > 1 + TOL)
 cat("\n=== Predicted probabilities (as fitted) ===\n")
 cat("Smallest:", format(min(pred), digits = 6), "| largest:", format(max(pred), digits = 6), "\n")
 cat("Below 0:", fmt(n_below), "(", pct(n_below / n_used), ") | above 1:", fmt(n_above), "(", pct(n_above / n_used), ")",

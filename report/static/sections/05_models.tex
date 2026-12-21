@@ -14,7 +14,7 @@ The same three predictors are used in both models. (The reasoning below was writ
 Month of the year and calendar year were considered and left out, because each explained almost none of the variation. Anything measured in the same month (weight, freight, duty, value) is not known at the start of the month, and landed cost, year-over-year change and the unusual-value flag are versions of the targets.
 % CHECK: the percentages for month of the year and year are in the model plan (documentation/model_plan.md); they are not repeated here because they are not in a table in output/tables that this script reads.
 
-\subsection{Regression for unit value}
+\subsection{Regression for unit value}\label{sec:numeric}
 \textbf{Fitted equation.} With \nEstimates{} estimates in all, the equation is
 \[
 \begin{aligned}\widehat{\text{unit value}} ={}& (\bInterceptNum) + (\bLagNum)\times\text{(unit value a year earlier)}\\ &+ (\bGarNum)\times\text{Trousers} + \sum_{c}\beta_c\,\text{Country}_c ,\end{aligned}
@@ -49,7 +49,7 @@ where Trousers equals one for trousers and zero for T-shirts, Country$_c$ equals
 \begin{aligned}\widehat{P(\text{rise})} ={}& (\bInterceptYes) + (\bLagYes)\times\text{(unit value a year earlier)}\\ &+ (\bGarYes)\times\text{Trousers} + \sum_{c}\gamma_c\,\text{Country}_c .\end{aligned}
 \]
 
-\textbf{What each slope means.}
+\textbf{What each slope means.} As in Section~\ref{sec:numeric}, USD per kg is an assumption: the source does not state the currency.
 % CHECK: sentence 7 below is as in your draft. It says "holding the country ... fixed" and then also states the Mexico-versus-China comparison, which does not hold the country fixed. It is left unchanged for you to decide.
 \begin{enumerate}\setcounter{enumi}{4}
 \item Holding the country and the garment fixed, each additional thousand USD per kg in the unit value a year earlier goes with a \bLagYesPerThousandPts{} percentage point lower probability of a rise of \threshold{} or more.
@@ -57,7 +57,7 @@ where Trousers equals one for trousers and zero for T-shirts, Country$_c$ equals
 \end{enumerate}
 The model accounts for \rsqYesPct\% of the variation in the yes/no outcome. At the \cutoff{} cutoff it classifies \shareCorrect\% of the \nUsed{} rows correctly (\nCorrect{} rows), against \shareAlwaysNo\% for always guessing ``no'' (\nAlwaysNo{} rows). Table~\ref{tab:twobytwo} is the classification table. The model predicts ``yes'' for \nPredYes{} rows and is right for \nPredYesRight{} of them.
 
-\textbf{Predictions outside zero to one.} The predictions run from \predMin{} to \predMax. Of these, \nBelowZero{} are below zero and \nAboveOne{} are above one, \nOutside{} in all, or \shareOutside\% of the \nUsed{} rows. They are left as they are. Figure~\ref{fig:prob} compares the predictions for the rows that were a rise with those that were not.
+\textbf{Predictions outside zero to one.} The predictions run from \predMin{} to \predMax. Counting a value within one billionth of 0 or 1 as 0 or 1, the number below zero is \nBelowZero{} and the number above one is \nAboveOne{}, \nOutside{} in all, or \shareOutside\% of the \nUsed{} rows. They are left as they are. Figure~\ref{fig:prob} compares the predictions for the rows that were a rise with those that were not.
 \begin{table}[tbp]\centering\small
 \input{generated/tab_twobytwo}
 \caption{Predictions against actual outcomes at the \cutoff{} cutoff, on the \nUsed{} rows used. Source: \texttt{output/tables/q15e\_yesno\_two\_by\_two.csv}.}\label{tab:twobytwo}

@@ -7,9 +7,9 @@ r_squared,0.025639666441474
 adjusted_r_squared,0.0163185686061301
 predicted_min,-0.892995735954827
 predicted_max,1.0133890265369
-predictions_below_0,10
-predictions_above_1,2
-share_below_0_or_above_1,0.000931966449207828
+predictions_below_0,5
+predictions_above_1,1
+share_below_0_or_above_1,0.000465983224603914
 cutoff,0.5
 correct_share_model,0.578285181733458
 correct_share_always_guess_more_common,0.559801180490836
