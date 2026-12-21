@@ -33,3 +33,18 @@ This script rebuilds the file from the raw data and applies the approved cleanin
 
 Accounting: 25,558 raw rows - 4,224 (groupings) - 4,678 (zero weight) = 16,656 rows in `apparel_imports_analysis.csv`.
 
+## Steps from `scripts/19_interactive_data.R` (data for the interactive HTML report)
+
+This script reads `data/processed/apparel_imports_analysis.csv` and writes `docs/interactive_data.json`, the one data file the interactive report uses. It changes no row or column of the processed file. "Rows before" is the number of rows of the processed file that the step reads; "Rows after" is the number of records saved for that view. Every number that is not a whole number is rounded to 4 decimal places (step 19.8).
+
+| Step | Script | What was done | Rows before | Rows after | Reason |
+|---|---|---|---|---|---|
+| 19.1 | 19_interactive_data.R | Figure 4. Summarized: for each of the 99 countries with 30 or more rows, the number of rows, the median and the 25th and 75th percentile of `unit_value_kg`, and the rank by median (1 = highest). | 16,656 | 99 | Plan: `documentation/interactive_plan.md`, Figure 4 (hover). |
+| 19.2 | 19_interactive_data.R | Figure 8. Summarized: for each of the 12 panel countries and each calendar year, the number of rows and the median of `unit_value_kg`. 2026 is marked as a partial year. | 16,656 | 108 | Plan, Figure 8 (static). |
+| 19.3 | 19_interactive_data.R | Figure 9. Summarized: for each of the 99 countries and each garment, the number of rows and the median of `unit_value_kg`. Groups with fewer than 30 rows are marked, not dropped. | 16,656 | 198 | Plan, Figure 9 (hover and sort). |
+| 19.4 | 19_interactive_data.R | Figure 11. Summarized: for each of the 99 countries, the median of `unit_value_kg` with all rows and with flagged rows left out (`extreme_unit_value` = 1 or `charges_exceed_value` = 1), with the rows behind each. No rows are removed from the processed file. | 16,656 | 99 | Plan, Figure 11 (hover and toggle). |
+| 19.5 | 19_interactive_data.R | Figure 5. Sampled: the 16,170 rows with `freight_per_kg` above 0 and a unit value were reduced to a fixed random sample of 4,000 rows (seed 314, the same rows as `scripts/12_figures.R`). Only `garment`, `freight_per_kg` and `unit_value_kg` are kept. The three correlations with unit value are computed on all rows, not on the sample. | 16,656 | 4,000 | Plan, Figure 5 (static): about 5,000 points is the limit for a view. About three quarters of the rows are not drawn. |
+| 19.6 | 19_interactive_data.R | Figure 12. Summarized: the correlation and the number of rows for every pair of the 19 numeric variables (each pair uses the rows where both values exist), 19 by 19 cells. | 16,656 | 361 | Plan, Figure 12 (hover). |
+| 19.7 | 19_interactive_data.R | Explorer. Summarized: for each of the 99 countries, each garment choice (All, T-shirts, Trousers) and each row set (all rows; flagged rows left out), the number of rows and the 25th percentile, median and 75th percentile of `unit_value_kg`; plus 6 overall records (3 garment choices by 2 row sets). Groups with fewer than 30 rows are marked, not dropped. | 16,656 | 594 + 6 | Plan, Explorer. |
+| 19.8 | 19_interactive_data.R | Rounded every number that is not a whole number in the file to 4 decimal places (the same as the saved tables). | none changed | none changed | Keeps the file small; no precision is needed beyond what the tables show. |
+
