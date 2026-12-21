@@ -1,0 +1,13 @@
+step,plan_item,what_changed,rows_before,rows_after,rows_removed,values_changed
+0,11 (numbers),Read raw file; converted the 8 measure columns from text to numbers,25558,25558,0,NA
+1,1,Removed rows for totals and country groupings; kept individual countries,25558,21334,4224,NA
+2,2,"Created weight_kg (air + vessel, kg); removed rows where weight_kg is zero",21334,16656,4678,NA
+3,8,"Created unit_value_kg, freight_per_kg, landed_cost_kg, duty_rate; duty_rate left blank where dutiable value is 0",16656,16656,0,1016
+4,7,"Created unit_value_lag12, yoy_change, rise_5pct; left blank (3,780 rows) where no value exists a year earlier",16656,16656,0,3780
+5,4,"Kept the rows where calculated duty is above dutiable value; marked CAL_DUT_MO, duty_rate and landed_cost_kg as missing for them",16656,16656,0,6
+6,3,Kept GEN_QY1_MO but marked every value as missing (Census: quantity is only used at the 10-digit HS level),16656,16656,0,16656
+7,5 and 6,Added markers charges_exceed_value and extreme_unit_value (1 = yes); no values changed,16656,16656,0,NA
+8,9,"Left gaps as they are. Counted 8,106 missing country-garment-months inside 212 of 346 series",16656,16656,0,NA
+9,11 and 12,"Turned the month into a date (first day of the month); added year, month_of_year and garment (labels are the analyst's, not official HTS names)",16656,16656,0,NA
+10,10,"Renamed the 12 source columns (month is the renamed time column); reordered columns, no values changed",16656,16656,0,12
+11,13,"Checked for duplicates, unexpected blanks, negatives, CIF below value, other HS codes, months out of period, and country names or codes spelled two ways; all passed, nothing changed",16656,16656,0,NA
