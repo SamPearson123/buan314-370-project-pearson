@@ -560,5 +560,43 @@ if (!file.exists(old_file)) {
   }
 }
 
+# =====================================================================
+# Country selection, decided by the student on 2026-12-20
+#   - Q4, Q6, Q9, Q10: countries with 30 or more rows in the file (99 countries).
+#   - Q8 panels: the 12 countries that have all 210 rows (2 garments x 105 months)
+#     and the highest total import value.
+# This table only marks the countries. No rows are removed from any file, and
+# the tables above still show every country with its own count and flag.
+# =====================================================================
+plain_names[c("total_import_value", "in_30_row_set", "full_series", "full_series_rank", "in_q8_panels")] <- c(
+  paste0("Total import value, 2018-01 to 2026-09 - ", lab("import_value")),
+  "In the 30-row set (used for Q4, Q6, Q9 and Q10)", "Has all 210 rows (full series)",
+  "Rank among full-series countries by total import value", "Chosen for the Q8 panels (top 12)")
+sel <- d |> group_by(country_name) |>
+  summarise(n_rows = n(), total_import_value = sum(import_value), .groups = "drop")
+n_full <- max(sel$n_rows)
+check(n_full == 210, "the longest series should have 210 rows")
+sel$in_30 <- sel$n_rows >= MIN_ROWS
+sel$full <- sel$n_rows == n_full
+full_ranked <- sel[sel$full, ]
+full_ranked <- full_ranked[order(-full_ranked$total_import_value, full_ranked$country_name), ]
+top12 <- head(full_ranked$country_name, 12)
+check(sum(sel$in_30) == 99, "expected 99 countries with 30 or more rows")
+check(sum(sel$full) == 35, "expected 35 countries with all 210 rows")
+check(length(top12) == 12, "expected 12 countries for the Q8 panels")
+sel$full_series_rank <- match(sel$country_name, full_ranked$country_name)
+sel$in_q8 <- sel$country_name %in% top12
+sel <- sel[order(-sel$in_q8, sel$full_series_rank, -sel$n_rows, sel$country_name), ]
+country_sel <- data.frame(country_name = sel$country_name, n_rows = sel$n_rows,
+                          in_30_row_set = ifelse(sel$in_30, "YES", ""),
+                          full_series = ifelse(sel$full, "YES", ""),
+                          total_import_value = sel$total_import_value,
+                          full_series_rank = sel$full_series_rank,
+                          in_q8_panels = ifelse(sel$in_q8, "YES", ""), stringsAsFactors = FALSE)
+cat("\nQ8 panel countries (top 12 of the ", sum(sel$full), " full-series countries by total import value): ",
+    paste(top12, collapse = ", "), "\n", sep = "")
+save_table(country_sel, "country_selection",
+           "Country selection: 30-row set, full series, and the 12 Q8 panel countries (selected countries first)", max_print = 14)
+
 cat("\n", strrep("=", 70), "\nTables saved in ", out_dir, ":\n", paste0("  ", saved, collapse = "\n"), "\n", sep = "")
 cat("Done. No data were changed.\n")
