@@ -1,0 +1,6 @@
+"variable","categories","closest_pair_normal","closest_pair_protanopia","closest_pair_deuteranopia","closest_pair_tritanopia","lowest_contrast_with_white","result"
+"garment",2,120.2,109.5,121.7,79.1,2.25,"PASS (15 or more in all four views)"
+"rise_5pct",2,76.7,54,62.8,72,3.87,"PASS (15 or more in all four views)"
+"flagged_row",2,59.6,44.2,33.3,63.8,2.43,"PASS (15 or more in all four views)"
+"row_set",2,53.7,33.4,24.9,45.6,3.42,"PASS (15 or more in all four views)"
+"country",12,23.8,21.9,22.1,22.2,2.31,"PASS (15 or more in all four views)"
