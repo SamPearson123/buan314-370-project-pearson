@@ -1,0 +1,16 @@
+Variable,Cells whose value differs between the two files,Cleaning step responsible
+"15-digit General Imports, Total Value [import_value]",0,
+"15-digit General Imports, Charges [charges]",0,
+"15-digit General Imports, CIF Value [cif_value]",0,
+"15-digit Imports for Consumption, Calculated Duty [calculated_duty]",2,Step 7.5: the 2 rows with calculated duty above dutiable value were marked missing
+"15-digit Imports for Consumption, Dutiable Value [dutiable_value]",0,
+15-digit Air Shipping Weight [air_weight_kg],0,
+15-digit Vessel Shipping Weight [vessel_weight_kg],0,
+Total shipping weight in kilograms: air weight plus vessel weight [weight_kg],0,
+Import value per kilogram of shipping weight (currency not documented) [unit_value_kg],0,
+Import charges per kilogram of shipping weight [freight_per_kg],0,
+"CIF value plus calculated duty, per kilogram of shipping weight [landed_cost_kg]",2,Step 7.5: the 2 rows with calculated duty above dutiable value were marked missing
+Calculated duty as a share of dutiable value [duty_rate],2,Step 7.5: the 2 rows with calculated duty above dutiable value were marked missing
+Import value per kilogram for the same country and garment in the same month one year earlier [unit_value_lag12],0,
+"Change in value per kilogram from the same month a year earlier, as a proportion [yoy_change]",0,
+"Yes/no flag: 1 if value per kilogram is at least 5% above the same month a year earlier, 0 if not [rise_5pct]",0,

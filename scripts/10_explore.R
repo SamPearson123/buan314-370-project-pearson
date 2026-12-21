@@ -16,6 +16,10 @@
 #     count of rows with a value is shown beside each statistic.
 #   - No cut-off for "countries with enough rows" has been chosen yet,
 #     so the country tables show EVERY country with its count and flag.
+#   - Q12 also has an extended part: a matrix of EVERY numeric variable (with
+#     the 0/1 yes/no variables), a heat map in output/figures/, the pairs with
+#     a correlation of 0.2 or more in absolute value, and a comparison with the
+#     earlier file apparel_imports_clean.csv (made by 03_clean.R).
 # No random numbers are used.
 # =====================================================================
 
@@ -393,17 +397,168 @@ for (i in cor_vars) for (j in cor_vars) {
   pc <- pair_cor(as.numeric(d[[i]]), as.numeric(d[[j]]))
   r_mat[i, j] <- pc$r; n_mat[i, j] <- pc$n
 }
-save_matrix <- function(m, stem, title, digits) {
+save_matrix <- function(m, stem, title, digits, vars = cor_vars) {
   cat("\n", strrep("=", 70), "\n", title, "\n(file: ", out_dir, "/", stem, ".csv)\n", sep = "")
-  view <- data.frame(variable = cor_vars, round(m, 2), check.names = FALSE, row.names = NULL)
+  view <- data.frame(variable = vars, round(m, 2), check.names = FALSE, row.names = NULL)
   options(width = 300); print(view, row.names = FALSE)
-  w <- data.frame(Variable = vapply(cor_vars, lab, character(1)), round(m, digits), check.names = FALSE, row.names = NULL)
-  names(w) <- c("Variable", vapply(cor_vars, lab, character(1)))
+  w <- data.frame(Variable = vapply(vars, lab, character(1)), round(m, digits), check.names = FALSE, row.names = NULL)
+  names(w) <- c("Variable", vapply(vars, lab, character(1)))
   write_csv(w, file.path(out_dir, paste0(stem, ".csv")), na = "")
   saved <<- c(saved, paste0(stem, ".csv"))
 }
 save_matrix(r_mat, "q12a_correlation_matrix", "Q12a. Correlation matrix (Pearson; blank = could not be computed)", 4)
 save_matrix(n_mat, "q12b_correlation_pair_counts", "Q12b. Number of rows behind each correlation in Q12a", 0)
+
+# =====================================================================
+# Q12 (extended). Every numeric variable, the 0/1 yes/no variables included
+# =====================================================================
+fig_dir <- "output/figures"
+if (!dir.exists(fig_dir)) dir.create(fig_dir, recursive = TRUE)
+plain_names[c("rank", "var_a", "var_b", "r_before", "r_after", "change", "n_before", "n_after",
+              "changed_a", "changed_b", "step", "n_changed")] <- c(
+  "Rank (strongest first)", "First variable", "Second variable",
+  "Correlation before (apparel_imports_clean.csv)", "Correlation after (apparel_imports_analysis.csv)",
+  "Change (after minus before)", "Rows used before", "Rows used after",
+  "Cells changed in the first variable", "Cells changed in the second variable",
+  "Cleaning step responsible", "Cells whose value differs between the two files")
+
+num_vars <- names(d)[vapply(d, is.numeric, logical(1))]
+all_vars <- num_vars[vapply(num_vars, function(v) length(unique(d[[v]][!is.na(d[[v]])])) > 1, logical(1))]
+bin_vars <- all_vars[vapply(all_vars, function(v) all(d[[v]][!is.na(d[[v]])] %in% c(0, 1)), logical(1))]
+check(all(c("rise_5pct", "charges_exceed_value", "extreme_unit_value") %in% bin_vars),
+      "the three 0/1 variables were not all found")
+cat("\nQ12 extended. Numeric variables used (", length(all_vars), "): ", paste(all_vars, collapse = ", "), "\n", sep = "")
+if (length(setdiff(num_vars, all_vars)) > 0)
+  cat("Left out because every value is blank or the same: ", paste(setdiff(num_vars, all_vars), collapse = ", "), "\n", sep = "")
+cat("Yes/no variables coded 0 and 1: ", paste(bin_vars, collapse = ", "), "\n", sep = "")
+
+r_all <- matrix(NA_real_, length(all_vars), length(all_vars), dimnames = list(all_vars, all_vars))
+n_all <- r_all
+for (i in all_vars) for (j in all_vars) {
+  pc <- pair_cor(as.numeric(d[[i]]), as.numeric(d[[j]]))
+  r_all[i, j] <- pc$r; n_all[i, j] <- pc$n
+}
+off <- upper.tri(n_all)
+rows_text <- paste0("Rows in the file: ", fmt(N), ". Each pair uses the rows where both values exist: ",
+                    fmt(min(n_all[off])), " to ", fmt(max(n_all[off])), " rows.")
+cat(rows_text, "\n", sep = "")
+save_matrix(r_all, "q12c_correlation_matrix_all_numeric",
+            "Q12c. Correlation matrix of every numeric variable (Pearson; 0/1 variables included)", 4, vars = all_vars)
+save_matrix(n_all, "q12d_pair_counts_all_numeric", "Q12d. Number of rows behind each correlation in Q12c", 0, vars = all_vars)
+
+# ---- Heat map (base R graphics; no extra packages) ----------------------
+draw_heatmap <- function(m, vars, file, title, caption) {
+  n <- length(vars)
+  wrap_lab <- function(v) paste(strwrap(paste0(labels[[v]], if (v %in% bin_vars) " (0/1)" else "", " [", v, "]"), width = 44),
+                                collapse = "\n")
+  wl <- vapply(vars, wrap_lab, character(1))
+  cols <- colorRampPalette(c("#2166AC", "#F7F7F7", "#B2182B"))(201)   # blue = negative, white = 0, red = positive
+  png(file, width = 18, height = 16, units = "in", res = 110)
+  on.exit(dev.off())
+  layout(matrix(1:2, nrow = 1), widths = c(16, 1.2))
+  par(mar = c(17, 20, 6, 1))
+  z <- m[, n:1]
+  image(x = 1:n, y = 1:n, z = z, zlim = c(-1, 1), col = cols, axes = FALSE, xlab = "", ylab = "")
+  box()
+  text(x = 1:n, y = 0.4, labels = wl, srt = 90, adj = c(1, 0.5), xpd = NA, cex = 0.7)
+  text(x = 0.4, y = 1:n, labels = rev(wl), adj = c(1, 0.5), xpd = NA, cex = 0.7)
+  grid <- expand.grid(i = 1:n, j = 1:n)
+  val <- z[cbind(grid$i, grid$j)]
+  text(grid$i, grid$j, labels = ifelse(is.na(val), "NA", sprintf("%.2f", round(val, 2) + 0)), cex = 0.75,
+       col = ifelse(!is.na(val) & abs(val) > 0.6, "white", "black"))
+  mtext(title, side = 3, line = 3.5, adj = 0, cex = 1.3, font = 2)
+  mtext(caption, side = 3, line = 1, adj = 0, cex = 0.85)
+  par(mar = c(17, 1, 6, 5))
+  image(x = 1, y = seq(-1, 1, length.out = 201), z = matrix(seq(-1, 1, length.out = 201), nrow = 1),
+        zlim = c(-1, 1), col = cols, axes = FALSE, xlab = "", ylab = "")
+  axis(4, at = seq(-1, 1, by = 0.5), las = 1)
+  box()
+  mtext("r", side = 3, line = 0.5, cex = 0.9)
+  invisible(NULL)
+}
+heat_file <- file.path(fig_dir, "q12_correlation_heatmap.png")
+draw_heatmap(r_all, all_vars, heat_file,
+             "Correlation matrix of all numeric variables (Pearson r)",
+             paste0(rows_text, " Blue = negative, white = 0, red = positive. (0/1) = yes/no variable coded 0 and 1."))
+cat("\nHeat map saved: ", heat_file, "\n", sep = "")
+
+# ---- Pairs with a correlation of 0.2 or more in absolute value ----------
+idx <- which(upper.tri(r_all) & !is.na(r_all) & abs(r_all) >= 0.2, arr.ind = TRUE)
+q12e <- data.frame(var_a = all_vars[idx[, 1]], var_b = all_vars[idx[, 2]], r = r_all[idx], n_pairs = n_all[idx],
+                   stringsAsFactors = FALSE)
+q12e <- q12e[order(-abs(q12e$r)), ]
+q12e$rank <- seq_len(nrow(q12e))
+q12e$var_a <- vapply(q12e$var_a, lab, character(1)); q12e$var_b <- vapply(q12e$var_b, lab, character(1))
+q12e <- q12e[, c("rank", "var_a", "var_b", "r", "n_pairs")]
+cat("\nPairs with |r| of 0.2 or more: ", nrow(q12e), " of ", sum(off & !is.na(r_all)), " pairs that could be computed.\n", sep = "")
+save_table(q12e, "q12e_pairs_with_abs_r_0.2_or_more",
+           "Q12e. Pairs with a correlation of 0.2 or more in absolute value, strongest first", max_print = nrow(q12e))
+
+# ---- Comparison with the matrix before the plan-based cleaning ----------
+# The earlier file apparel_imports_clean.csv (03_clean.R; same 16,656 rows) is read only.
+old_file <- "data/processed/apparel_imports_clean.csv"
+if (!file.exists(old_file)) {
+  cat("\n", old_file, " not found: the comparison with the earlier matrix was skipped.\n", sep = "")
+} else {
+  old <- read_csv(old_file, show_col_types = FALSE,
+                  col_types = cols(CTY_CODE = col_character(), CTY_NAME = col_character(), I_COMMODITY = col_character(),
+                                   time = col_character(), .default = col_double()))
+  rename_map <- c(GEN_VAL_MO = "import_value", GEN_QY1_MO = "quantity_1", GEN_CHA_MO = "charges",
+                  GEN_CIF_MO = "cif_value", CAL_DUT_MO = "calculated_duty", DUT_VAL_MO = "dutiable_value",
+                  AIR_WGT_MO = "air_weight_kg", VES_WGT_MO = "vessel_weight_kg")
+  for (k in names(rename_map)) names(old)[names(old) == k] <- rename_map[[k]]
+  key_old <- paste(old$CTY_CODE, old$I_COMMODITY, old$time, sep = "|")
+  key_new <- paste(d$country_code, d$hs_code, format(d$month, "%Y-%m"), sep = "|")
+  if (nrow(old) != nrow(d) || anyDuplicated(key_old) > 0 || !setequal(key_old, key_new)) {
+    cat("\nThe two files do not hold the same rows: the comparison was skipped.\n")
+  } else {
+    old <- old[match(key_new, key_old), ]
+    shared <- intersect(all_vars, names(old))        # variables in both files with usable values
+    same_val <- function(a, b) (is.na(a) & is.na(b)) |
+      (!is.na(a) & !is.na(b) & abs(a - b) <= 1e-9 * pmax(1, abs(a)))
+    n_changed <- vapply(shared, function(v) sum(!same_val(as.numeric(old[[v]]), as.numeric(d[[v]]))), numeric(1))
+    step_text <- function(v) {
+      if (n_changed[[v]] == 0) "" else if (v %in% c("calculated_duty", "duty_rate", "landed_cost_kg"))
+        "Step 7.5: the 2 rows with calculated duty above dutiable value were marked missing" else
+        "Not in the wrangling log: check"
+    }
+    q12g <- data.frame(row_variable = vapply(shared, lab, character(1)), n_changed = n_changed,
+                       step = vapply(shared, step_text, character(1)), stringsAsFactors = FALSE)
+    save_table(q12g, "q12g_cells_changed_between_files",
+               "Q12g. Cells whose value differs between apparel_imports_clean.csv and apparel_imports_analysis.csv", max_print = nrow(q12g))
+
+    r_old <- matrix(NA_real_, length(shared), length(shared), dimnames = list(shared, shared)); n_old <- r_old
+    for (i in shared) for (j in shared) {
+      pc <- pair_cor(as.numeric(old[[i]]), as.numeric(old[[j]]))
+      r_old[i, j] <- pc$r; n_old[i, j] <- pc$n
+    }
+    save_matrix(r_old, "q12h_correlation_matrix_before", "Q12h. Correlation matrix before the plan-based cleaning (apparel_imports_clean.csv)", 4, vars = shared)
+
+    chg <- list()
+    for (a in seq_along(shared)) for (b in seq_along(shared)) if (a < b) {
+      va <- shared[a]; vb <- shared[b]
+      rb <- r_old[va, vb]; ra <- r_all[va, vb]
+      delta <- ra - rb
+      if ((is.na(delta) && !identical(is.na(ra), is.na(rb))) || (!is.na(delta) && abs(delta) > 0.05)) {
+        st <- unique(c(step_text(va), step_text(vb))); st <- st[st != ""]
+        chg[[length(chg) + 1]] <- data.frame(var_a = lab(va), var_b = lab(vb), r_before = rb, r_after = ra,
+          change = delta, n_before = n_old[va, vb], n_after = n_all[va, vb],
+          changed_a = n_changed[[va]], changed_b = n_changed[[vb]],
+          step = if (length(st) == 0) "No value changed in either variable" else paste(st, collapse = "; "),
+          stringsAsFactors = FALSE)
+      }
+    }
+    q12f <- if (length(chg) > 0) do.call(rbind, chg) else
+      data.frame(var_a = character(), var_b = character(), r_before = numeric(), r_after = numeric(),
+                 change = numeric(), n_before = numeric(), n_after = numeric(), changed_a = numeric(),
+                 changed_b = numeric(), step = character(), stringsAsFactors = FALSE)
+    if (nrow(q12f) > 0) q12f <- q12f[order(-abs(q12f$change)), ]
+    cat("\nPairs compared: ", sum(upper.tri(r_old)), ". Pairs whose correlation changed by more than 0.05: ", nrow(q12f), ".\n", sep = "")
+    save_table(q12f, "q12f_correlations_changed_by_more_than_0.05",
+               "Q12f. Correlations that changed by more than 0.05 after cleaning (apparel_imports_clean.csv to apparel_imports_analysis.csv)",
+               max_print = max(nrow(q12f), 1))
+  }
+}
 
 cat("\n", strrep("=", 70), "\nTables saved in ", out_dir, ":\n", paste0("  ", saved, collapse = "\n"), "\n", sep = "")
 cat("Done. No data were changed.\n")

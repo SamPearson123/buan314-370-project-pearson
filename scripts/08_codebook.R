@@ -188,6 +188,31 @@ for (nm in names(d)) {
 }
 
 bad <- verify[verify$rows_outside > 0, ]
+# ---- Yes/no variables coded 0 and 1 ----------------------------------
+# Found from the data: numeric columns whose values are only 0, 1 or blank.
+# The meaning of each code is written by hand here; the counts are computed.
+# (Rows of this table start with the bold name, not the backticked name, so that
+# 09_validate.R still finds exactly one codebook row per variable.)
+coding <- list(
+  rise_5pct = c(one = "`unit_value_kg` is 5% or more above the same month a year earlier for the same country and garment (`yoy_change` is 0.05 or more)",
+                zero = "`unit_value_kg` is less than 5% above the same month a year earlier (a smaller rise, no change or a fall)",
+                blank = "No value for the same country and garment a year earlier"),
+  charges_exceed_value = c(one = "`charges` is larger than `import_value`",
+                           zero = "`charges` is not larger than `import_value`",
+                           blank = "Never blank"),
+  extreme_unit_value = c(one = "`unit_value_kg` is below -223.69 or above 332.26 (the screening range chosen for this project)",
+                         zero = "`unit_value_kg` is inside that range",
+                         blank = "Never blank"))
+bin_found <- names(d)[vapply(d, function(x) is.numeric(x) && any(!is.na(x)) && all(x[!is.na(x)] %in% c(0, 1)), logical(1))]
+if (!setequal(bin_found, names(coding)))
+  stop("Yes/no variables in the data (", paste(bin_found, collapse = ", "), ") differ from those with coding text above (",
+       paste(names(coding), collapse = ", "), "). Add or remove coding text.")
+bin_rows <- vapply(bin_found, function(nm) {
+  x <- d[[nm]]; cd <- coding[[nm]]
+  paste0("| **", nm, "** | ", esc(cd[["one"]]), " | ", esc(cd[["zero"]]), " | ", esc(cd[["blank"]]), " | ",
+         fmt(sum(x == 1, na.rm = TRUE)), " | ", fmt(sum(x == 0, na.rm = TRUE)), " | ", fmt(sum(is.na(x))), " |")
+}, character(1), USE.NAMES = FALSE)
+
 report <- c(
   "# Codebook",
   "",
@@ -212,6 +237,14 @@ report <- c(
          if (nrow(bad) == 0) "none." else paste0(nrow(bad), ".")),
   if (nrow(bad) > 0) c("", "| Variable | Expected | Rows outside |", "|---|---|---|",
                        paste0("| `", bad$variable, "` | ", bad$stated, " | ", fmt(bad$rows_outside), " |")) else character(),
+  "",
+  "## Yes/no variables (coded 0 and 1)",
+  "",
+  "Each is a category, not an amount. The counts are computed from the processed file.",
+  "",
+  "| Variable | Coded 1 means | Coded 0 means | Blank means | Rows coded 1 | Rows coded 0 | Rows blank |",
+  "|---|---|---|---|---|---|---|",
+  bin_rows,
   "",
   "## Variables not in the data dictionary (labels written by the student)",
   "",
