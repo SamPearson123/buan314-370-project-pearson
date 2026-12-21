@@ -1,0 +1,7 @@
+candidate,target,rows,groups,lowest_group,lowest_group_average,lowest_group_rows,highest_group,highest_group_average,highest_group_rows,share_of_variation_explained,adjusted_for_number_of_groups
+garment,unit_value_kg,16656,2,T-shirts,113.1398,8690,Trousers,393.8221,7966,0.0018,0.0018
+garment,rise_5pct,12876,2,T-shirts,0.4316,6712,Trousers,0.4495,6164,3e-4,2e-4
+month_of_year,unit_value_kg,16656,12,7,140.4292,1434,2,356.7487,1423,5e-4,-2e-4
+month_of_year,rise_5pct,12876,12,3,0.4291,1142,10,0.4492,975,2e-4,-7e-4
+country_name,unit_value_kg,16072,99,CHINA,7.9911,210,CANADA,11366.5641,208,0.1454,0.1401
+country_name,rise_5pct,12824,99,INDIA,0.2419,186,NORWAY,0.6667,9,0.0217,0.0141

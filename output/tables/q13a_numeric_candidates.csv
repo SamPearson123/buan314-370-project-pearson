@@ -1,0 +1,18 @@
+variable,r_with_unit_value_kg,rows_unit_value_kg,r_with_rise_5pct,rows_rise_5pct,known_at_start_of_month,version_of_a_target
+unit_value_lag12,0.235,12876,-0.034,12876,YES (value for the same month a year earlier),
+year,0.005,16656,-0.025,12876,YES (calendar),
+month_of_year,-0.009,16656,0.005,12876,YES (calendar),
+freight_per_kg,0.683,16656,0.065,12876,NO (this month's charges),
+weight_kg,-0.022,16656,-0.088,12876,NO (this month's weight),
+duty_rate,0.003,15638,-0.025,12131,NO (this month's duty),
+charges,-0.02,16656,-0.056,12876,NO (this month's value),
+import_value,-0.021,16656,-0.065,12876,NO (this month's value),part of unit_value_kg (the value divided by weight)
+cif_value,-0.021,16656,-0.065,12876,NO (this month's value),part of landed_cost_kg and close to unit_value_kg
+calculated_duty,-0.017,16654,-0.073,12875,NO (this month's value),
+dutiable_value,-0.017,16656,-0.062,12876,NO (this month's value),
+air_weight_kg,-0.019,16656,-0.085,12876,NO (this month's weight),part of the weight under unit_value_kg
+vessel_weight_kg,-0.022,16656,-0.087,12876,NO (this month's weight),part of the weight under unit_value_kg
+landed_cost_kg,1,16654,0.046,12875,NO (this month's value),another version of unit_value_kg (built from CIF value and the same weight)
+yoy_change,0.066,12876,0.066,12876,NO (uses this month's unit value),another version of rise_5pct (rise_5pct = 1 if yoy_change is 0.05 or more)
+extreme_unit_value,0.194,16656,0.169,12876,NO (uses this month's unit value),built from unit_value_kg (flags unusual values of the target)
+charges_exceed_value,-0.004,16656,-0.009,12876,NO (this month's values),

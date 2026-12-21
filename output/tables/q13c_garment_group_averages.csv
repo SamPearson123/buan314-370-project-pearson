@@ -1,0 +1,5 @@
+target,garment,rows,average,median
+unit_value_kg,T-shirts,8690,113.1398,35.2901
+unit_value_kg,Trousers,7966,393.8221,37.87
+rise_5pct (share = 1),T-shirts,6712,0.4316,0
+rise_5pct (share = 1),Trousers,6164,0.4495,0
