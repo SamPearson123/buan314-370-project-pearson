@@ -75,6 +75,11 @@ fig_palette <- rbind(
   pal("country", "OTHER",      "Other countries",    "#B3B3B3")
 )
 
+# Colors for a number that runs from negative to positive (the correlation heat map):
+# blue = negative, near-white = 0, red = positive. Blue and red also differ in lightness,
+# so the two ends stay apart under the common forms of color-vision deficiency.
+fig_diverging <- c(negative = "#2166AC", zero = "#F7F7F7", positive = "#B2182B")
+
 # Rule that keeps a category's color the same everywhere: figures never pick a color
 # by hand. They ask for it here, and asking for a category that is not listed is an error.
 fig_levels <- function(variable) {
@@ -154,7 +159,7 @@ fig_wrap <- function(text, width) strwrap(text, width = width)
 #   yat / ylabels : the same for the vertical axis
 fig_plot <- function(xlim, ylim, xlab, ylab, title, caption,
                      log = "", xat = NULL, xlabels = NULL, yat = NULL, ylabels = NULL,
-                     xgrid = TRUE, ygrid = TRUE, yaxis = TRUE) {
+                     xgrid = TRUE, ygrid = TRUE, yaxis = TRUE, top_extra = 0) {
   if (missing(title) || missing(caption)) stop("Every figure needs a title and a caption.")
   # make room for however many lines the title, horizontal axis label and caption need
   tl <- fig_wrap(title, 70)
@@ -162,7 +167,8 @@ fig_plot <- function(xlim, ylim, xlab, ylab, title, caption,
   cl <- fig_wrap(caption, 112)
   m <- par("mar")
   m[1] <- 3.3 + (length(xl) - 1) * 1.15 + 1.1 + (0.2 + 0.19 * length(cl)) / par("csi")
-  m[3] <- (0.25 + 0.25 * length(tl) + 0.15) / par("csi")
+  # top_extra: extra inches above the plot, for a legend placed between the title and the plot
+  m[3] <- (0.25 + 0.25 * length(tl) + 0.15 + top_extra) / par("csi")
   par(mar = m)
   plot(NA, xlim = xlim, ylim = ylim, log = log, axes = FALSE, xlab = "", ylab = "",
        xaxs = "r", yaxs = "r")
@@ -231,7 +237,10 @@ fig_write_colors <- function(path = "output/figure_colors.json") {
     style = list(background = fig_style$background, text = fig_style$text,
                  axis = fig_style$axis, grid = fig_style$grid,
                  caption = fig_style$caption, font = "sans-serif"),
-    categories = categories
+    categories = categories,
+    diverging = list(negative = unname(fig_diverging["negative"]), zero = unname(fig_diverging["zero"]),
+                     positive = unname(fig_diverging["positive"]),
+                     note = "For a number that runs from negative to positive (the correlation heat map).")
   )
   txt <- toJSON(out, auto_unbox = TRUE, pretty = TRUE)
   old <- if (file.exists(path)) paste(readLines(path, warn = FALSE), collapse = "\n") else ""

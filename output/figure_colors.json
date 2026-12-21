@@ -129,5 +129,11 @@
         "color": "#B3B3B3"
       }
     ]
+  },
+  "diverging": {
+    "negative": "#2166AC",
+    "zero": "#F7F7F7",
+    "positive": "#B2182B",
+    "note": "For a number that runs from negative to positive (the correlation heat map)."
   }
 }
