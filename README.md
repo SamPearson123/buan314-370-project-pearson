@@ -14,11 +14,11 @@ An exploratory analysis and two linear regression models of U.S. import unit val
 
 | Deliverable | Link |
 |---|---|
-| Static report (PDF, compiled from LaTeX in Overleaf) | [PLACEHOLDER: link to the PDF in `report/`] |
+| Static report (PDF, compiled from LaTeX in Overleaf) | [report/static/main.pdf](report/static/main.pdf) |
 | LaTeX source (build in Overleaf: main file `main.tex`) | [report/static/](report/static/) |
-| Interactive report | [PLACEHOLDER: GitHub Pages address, `https://USERNAME.github.io/REPOSITORY/`] |
-| Recorded presentation | [PLACEHOLDER: video link] |
-| Slides (PDF) | [PLACEHOLDER: link to the file in `presentation/`] |
+| Interactive report | [https://sampearson123.github.io/buan314-370-project-pearson/](https://sampearson123.github.io/buan314-370-project-pearson/) |
+| Recorded presentation | Not recorded; the slides are linked in the next row. |
+| Slides (PDF) | [presentation/slides.pdf](presentation/slides.pdf) |
 | Proposal (problem statements and viability scorecard) | [documentation/proposal.md](documentation/proposal.md) |
 | Postmortem on working with the AI assistant | [documentation/postmortem.md](documentation/postmortem.md) |
 
@@ -77,7 +77,7 @@ If a script fails, the master script stops, shows the last lines of that script'
 | `output/figures/` | The figures, as PNG and PDF, drawn by the scripts. |
 | `output/figure_colors.json` | The project's colors, written by `scripts/11_figure_style.R` and used by the interactive report. |
 | `report/static/` | LaTeX source of the static report (`main.tex`, `sections/`, `references.bib`), the tables and numbers that script 18 writes into `generated/`, copies of the figures, and the compiled PDF. |
-| `presentation/` | Slides (PDF) and the recording link. |
+| `presentation/` | Slides (PDF). |
 | `docs/` | The interactive report (`index.html`, hand-written; script 19 fills its marked blocks), served by GitHub Pages, and its data file (`interactive_data.json`, written by script 19). |
 | `scratch/` | Throwaway trials; not part of the analysis and not tracked by git. |
 | `CLAUDE.md` | The working rules for the AI assistant. |
