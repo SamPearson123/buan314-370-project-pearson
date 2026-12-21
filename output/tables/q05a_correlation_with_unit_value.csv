@@ -1,0 +1,4 @@
+Variable,Rows with both values,Flag: fewer than 30 rows,Correlation (Pearson)
+Total shipping weight in kilograms: air weight plus vessel weight [weight_kg],16656,,-0.0223
+Import charges per kilogram of shipping weight [freight_per_kg],16656,,0.6831
+Calculated duty as a share of dutiable value [duty_rate],15638,,0.0027

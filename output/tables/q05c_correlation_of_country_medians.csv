@@ -1,0 +1,7 @@
+Countries included,Variable,Countries behind the correlation,Flag: fewer than 30 rows,Correlation (Pearson)
+All countries,Total shipping weight in kilograms: air weight plus vessel weight [weight_kg],194,,-0.0831
+All countries,Import charges per kilogram of shipping weight [freight_per_kg],194,,0.7174
+All countries,Calculated duty as a share of dutiable value [duty_rate],192,,0.099
+Countries with 30 or more rows,Total shipping weight in kilograms: air weight plus vessel weight [weight_kg],99,,-0.0721
+Countries with 30 or more rows,Import charges per kilogram of shipping weight [freight_per_kg],99,,0.9696
+Countries with 30 or more rows,Calculated duty as a share of dutiable value [duty_rate],99,,-0.0197

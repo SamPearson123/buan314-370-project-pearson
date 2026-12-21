@@ -1,0 +1,4 @@
+Variable,Rows with a value,Rows blank,Flag: fewer than 30 rows,Minimum,25th percentile,Median,Mean,75th percentile,Maximum,Standard deviation
+Total shipping weight in kilograms: air weight plus vessel weight [weight_kg],16656,0,,1,78,1946,382486.5608,60487.25,16330123,1222778.5277
+Import charges per kilogram of shipping weight [freight_per_kg],16656,0,,0,0.4512,1.3364,6.8567,4,2342,46.5706
+Calculated duty as a share of dutiable value [duty_rate],15638,1018,,0,0.165,0.1651,0.1797,0.166,1,0.0544
