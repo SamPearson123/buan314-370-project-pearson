@@ -73,3 +73,15 @@ The student answered "yes to all" to the four questions:
 2. Figure 11 uses the same 99 countries as Figure 4.
 3. A fixed random sample of 4,000 rows is acceptable for Figure 5.
 4. The explorer starts with garment = All and flagged rows = Include all rows.
+
+## Addendum (2026-12-21): the model figures
+
+The static report has three more figures than this plan covers: Figure 7 (predicted against actual unit value), Figure 8 (prediction errors against predictions) and Figure 9 (share of rows by band of predicted probability). The student accepted this plan for them ("yes"):
+
+| Figure | Static or interactive | Data in the page | Points drawn |
+|---|---|---|---|
+| 7 and 8 | Static | A fixed random sample of 4,000 of the 12,876 fitted rows (`set.seed(314)`), plus the 100 rows with the largest absolute error and the rows with the highest and lowest actual value, predicted value and error (76 rows were not already in the sample) | 4,076 |
+| 9 | Static | Counts of rows in each 0.05-wide band of predicted probability, for actual yes and actual no rows; no sampling | 39 bands |
+
+What is lost in Figures 7 and 8: about two thirds of the rows are not drawn, so the dense middle of the picture is thinner than it really is; the extreme points are all drawn. The caption says how many rows are shown.
+

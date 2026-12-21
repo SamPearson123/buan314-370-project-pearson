@@ -6,6 +6,9 @@
 #   - Summaries: medians and quartiles (R's default quantile rule, the same as scripts/10_explore.R) by country,
 #     year and garment; correlations and pair counts (same method as scripts/10_explore.R).
 #   - Sample: Figure 5 uses a fixed random sample of 4,000 rows (set.seed(314), the same rows as scripts/12_figures.R).
+#   - Figures 7 and 8 (regression): a fixed random sample of 4,000 of the 12,876 fitted rows (set.seed(314)), plus the 100 rows with the
+#     largest errors and the rows with the highest and lowest actual value, predicted value and error, so no extreme point is lost.
+#   - Figure 9 (yes/no model): counts of rows in each 0.05-wide band of predicted probability, as in scripts/15_model_yesno.R; no sampling.
 #   - Rounding: every number that is not a whole number is rounded to 4 decimal places.
 #   - Variable names in the file are the project's column names; labels are the codebook labels (documentation/codebook.md).
 #   - The file holds countries, garments and numbers only; there are no identifiers of people. It has no time stamp,
@@ -25,14 +28,16 @@ codebook_file <- "documentation/codebook.md"
 out_dir       <- "docs"
 out_file      <- file.path(out_dir, "interactive_data.json")
 MIN_ROWS      <- 30     # a group with fewer rows than this is marked "fewer than 30 rows" (same rule as scripts 10 and 12)
-N_SAMPLE      <- 4000   # Figure 5 (decision of 2026-12-21, documentation/interactive_plan.md)
+N_SAMPLE      <- 4000   # Figure 5 (decision of 2026-12-21, documentation/interactive_plan.md); also Figures 7 and 8
+N_LARGEST     <- 100    # Figures 7 and 8: rows with the largest errors that are always shown (decision of 2026-12-21)
 DEC           <- 4      # decimal places kept in the file
 
 for (f in c(proc_file, codebook_file)) if (!file.exists(f)) stop("File not found: ", f)
 for (f in c("country_selection", "q01_unit_value_summary", "q04_unit_value_by_country", "q05a_correlation_with_unit_value",
             "q08_unit_value_by_country_and_year", "q09a_unit_value_by_country_and_garment",
             "q11b_country_medians_with_and_without_flagged", "q12c_correlation_matrix_all_numeric",
-            "q12d_pair_counts_all_numeric", "fig05_sample_rows"))
+            "q12d_pair_counts_all_numeric", "fig05_sample_rows", "q14b_numeric_fit_summary",
+            "q14c_numeric_fitted_values", "q15b_yesno_fit_summary", "q15c_yesno_fitted_values"))
   if (!file.exists(file.path("output/tables", paste0(f, ".csv")))) stop("File not found: output/tables/", f, ".csv. Run scripts 10 and 12 first.")
 
 d <- read_csv(proc_file, show_col_types = FALSE,
@@ -175,6 +180,33 @@ v_explorer_overall <- summ_explorer(dv, FALSE)
 
 # ---- Save the one data file -------------------------------------------------------------------------------------------
 dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
+# ---- Figures 7 and 8: regression predicted against actual, and errors (sample + largest errors) ---------------------------
+q14c <- rd_tab("q14c_numeric_fitted_values"); q14b <- rd_tab("q14b_numeric_fit_summary")
+n_fitted <- as.integer(q14b$value[q14b$item == "rows_used"])
+if (nrow(q14c) != n_fitted) stop("q14c_numeric_fitted_values.csv does not have the rows used by the regression")
+set.seed(314)                                            # the sample of 4,000 fitted rows
+in_sample <- seq_len(nrow(q14c)) %in% sample(nrow(q14c), N_SAMPLE)
+always    <- rank(-abs(q14c$error), ties.method = "first") <= N_LARGEST |
+  seq_len(nrow(q14c)) %in% c(which.max(q14c$actual), which.min(q14c$actual), which.max(q14c$predicted), which.min(q14c$predicted),
+                             which.max(q14c$error), which.min(q14c$error))
+t14 <- q14c[in_sample | always, ]
+v_fig14 <- list(
+  rows_fitted = nrow(q14c), rows_in_random_sample = N_SAMPLE, rows_always_shown = sum(always & !in_sample), rows_shown = nrow(t14),
+  ranges = list(actual = rnd(range(q14c$actual)), predicted = rnd(range(q14c$predicted)), error = rnd(range(q14c$error))),
+  points = list(garment = t14$garment, actual = rnd(t14$actual), predicted = rnd(t14$predicted),
+                always_shown = (always[in_sample | always])))
+
+# ---- Figure 9: yes/no model, rows in each 0.05-wide band of predicted probability, by actual outcome -------------------
+q15c <- rd_tab("q15c_yesno_fitted_values"); q15b <- rd_tab("q15b_yesno_fit_summary")
+p15 <- q15c$predicted_probability; a15 <- q15c$actual
+lo15 <- floor(min(p15) * 20) / 20; hi15 <- ceiling(max(p15) * 20) / 20; brk15 <- seq(lo15, hi15, by = 0.05)   # same bands as scripts/15_model_yesno.R
+h15_1 <- hist(p15[a15 == 1], breaks = brk15, plot = FALSE); h15_0 <- hist(p15[a15 == 0], breaks = brk15, plot = FALSE)
+cutoff15 <- as.numeric(q15b$value[q15b$item == "cutoff"])
+v_fig15 <- list(
+  cutoff = cutoff15, rows_used = length(p15), rows_yes = sum(a15 == 1), rows_no = sum(a15 == 0),
+  predicted_min = rnd(min(p15)), predicted_max = rnd(max(p15)),
+  bands = data.frame(from = rnd(brk15[-length(brk15)]), to = rnd(brk15[-1]), rows_no = h15_0$counts, rows_yes = h15_1$counts))
+
 about <- list(
   source_file = "data/processed/apparel_imports_analysis.csv", rows_in_source = nrow(d), min_rows = MIN_ROWS, decimals = DEC,
   countries_shown = length(countries99), panel_countries = nice_name(panel),
@@ -190,6 +222,8 @@ all_views <- list(
   fig11_flagged_rows_effect = v_fig11,
   fig05_freight_vs_unit_value = v_fig05,
   fig12_correlation_heat_map = v_fig12,
+  fig14_fitted_values = v_fig14,
+  fig15_probability_bands = v_fig15,
   explorer_by_country = v_explorer_country,
   explorer_overall = v_explorer_overall)
 write_json(all_views, out_file, dataframe = "rows", digits = NA, na = "null", auto_unbox = TRUE, pretty = FALSE)
@@ -199,6 +233,7 @@ size_bytes <- file.size(out_file)
 recs <- c("Figure 4: countries" = nrow(v_fig04), "Figure 8: panel country by year" = nrow(v_fig08),
           "Figure 9: country by garment" = nrow(v_fig09), "Figure 11: countries (two medians each)" = nrow(v_fig11),
           "Figure 5: sampled rows" = length(v_fig05$points$unit_value_kg), "Figure 12: heat map cells" = nrow(v_fig12$cells),
+          "Figures 7 and 8: fitted rows shown" = length(v_fig14$points$actual), "Figure 9: probability bands" = nrow(v_fig15$bands),
           "Explorer: country by garment choice by row set" = nrow(v_explorer_country), "Explorer: overall records" = nrow(v_explorer_overall))
 cat("\n=== Interactive data file ===\n")
 cat("Saved: ", out_file, "\n", "Size: ", fmt(size_bytes), " bytes (", round(size_bytes / 1024, 1), " KB)\n", sep = "")
@@ -207,6 +242,7 @@ if (any(recs[c("Figure 4: countries", "Figure 11: countries (two medians each)")
     recs[["Figure 9: country by garment"]] != 198 || recs[["Figure 5: sampled rows"]] != N_SAMPLE ||
     recs[["Explorer: country by garment choice by row set"]] != 594 || recs[["Explorer: overall records"]] != 6)
   stop("A view does not have the number of records in documentation/interactive_plan.md")
+if (recs[["Figures 7 and 8: fitted rows shown"]] > 5000) stop("Figures 7 and 8 have more than 5,000 points")
 if (recs[["Figure 12: heat map cells"]] > 400) stop("The heat map has more than 400 cells")
 
 # ---- Check: one total or average per view, data file against output/tables ------------------------------------------
@@ -221,21 +257,29 @@ q12c <- rd_tab("q12c_correlation_matrix_all_numeric"); q12d <- rd_tab("q12d_pair
 ri <- grep("\\[unit_value_kg\\]$", q12c[[1]]); ci <- grep("\\[freight_per_kg\\]$", names(q12c))
 ex_all <- back$explorer_overall[back$explorer_overall$garment_choice == "All" & back$explorer_overall$row_set == "All rows", ]
 chk <- data.frame(
-  view = c("Figure 4", "Figure 8", "Figure 9", "Figure 11", "Figure 5", "Figure 12", "Explorer", "Explorer"),
+  view = c("Figure 4", "Figure 8", "Figure 9", "Figure 11", "Figure 5", "Figure 12", "Explorer", "Explorer",
+           "Figures 7 and 8", "Figures 7 and 8", "Figure 9", "Figure 9"),
   measure = c("total rows behind the 99 countries", "total rows behind the 108 points", "total rows behind the 198 country-garment records",
               "number of countries whose median changes when flagged rows are left out", "correlation of unit value with freight per kg",
               "correlation of unit value with freight per kg (heat map cell)", "overall median unit value, all garments, all rows",
-              "rows behind the overall median"),
+              "rows behind the overall median",
+              "rows the regression was fitted on", "largest error in the points shown against the largest error in all rows",
+              "rows in all bands against the rows used by the yes/no model", "rows with an actual rise in all bands (the yes rows)"),
   data_file = c(sum(back$fig04_country_dots$rows), sum(back$fig08_panel_by_year$rows), sum(back$fig09_garment_within_country$rows),
                 sum(abs(back$fig11_flagged_rows_effect$difference) > 1e-9), back$fig05_freight_vs_unit_value$correlations$freight_per_kg$r,
                 back$fig12_correlation_heat_map$cells$r[back$fig12_correlation_heat_map$cells$row_variable == "unit_value_kg" &
                                                        back$fig12_correlation_heat_map$cells$column_variable == "freight_per_kg"],
-                ex_all$median, ex_all$rows),
+                ex_all$median, ex_all$rows,
+                back$fig14_fitted_values$rows_fitted, max(back$fig14_fitted_values$points$actual - back$fig14_fitted_values$points$predicted),
+                sum(back$fig15_probability_bands$bands$rows_no) + sum(back$fig15_probability_bands$bands$rows_yes), sum(back$fig15_probability_bands$bands$rows_yes)),
   output_tables = c(sum(q04[[2]]), sum(q08[[3]]), sum(q09[[3]]), sum(abs(q11[[7]]) > 1e-9),
-                    q05[[4]][grepl("freight_per_kg", q05[[1]])], as.numeric(q12c[[ci]][ri]), q01[[5]], q01[[1]]),
+                    q05[[4]][grepl("freight_per_kg", q05[[1]])], as.numeric(q12c[[ci]][ri]), q01[[5]], q01[[1]],
+                    as.numeric(q14b$value[q14b$item == "rows_used"]), max(q14c$error),
+                    as.numeric(q15b$value[q15b$item == "rows_used"]), sum(q15c$actual == 1)),
   table_file = c("q04_unit_value_by_country.csv", "q08_unit_value_by_country_and_year.csv", "q09a_unit_value_by_country_and_garment.csv",
                  "q11b_country_medians_with_and_without_flagged.csv", "q05a_correlation_with_unit_value.csv",
-                 "q12c_correlation_matrix_all_numeric.csv", "q01_unit_value_summary.csv", "q01_unit_value_summary.csv"),
+                 "q12c_correlation_matrix_all_numeric.csv", "q01_unit_value_summary.csv", "q01_unit_value_summary.csv",
+                 "q14b_numeric_fit_summary.csv", "q14c_numeric_fitted_values.csv", "q15b_yesno_fit_summary.csv", "q15c_yesno_fitted_values.csv"),
   stringsAsFactors = FALSE)
 chk$match <- abs(chk$data_file - chk$output_tables) < 10^-DEC
 cat("\nCheck: one number per view, from the data file and from output/tables:\n")
