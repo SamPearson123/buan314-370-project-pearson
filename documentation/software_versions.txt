@@ -1,0 +1,26 @@
+SOFTWARE VERSIONS USED BY THIS PROJECT
+Written by scripts/17_record_versions.R when the master script is run.
+
+R: R version 4.6.1 (2026-06-24 ucrt)
+Platform: x86_64-w64-mingw32
+Operating system: Windows 11 x64 (build 26200)
+Packages that come with R and are covered by the R version above: tools, utils
+
+Packages loaded by the scripts:
+package      version    source     needed    used by
+digest       0.6.39     CRAN       optional  04_provenance.R
+dplyr        1.2.1      CRAN       required  01_pull_census.R, 02_audit.R, 03_clean.R, 05_last_update.R, 07_clean_plan.R, 10_explore.R, 12_figures.R, 13_candidate_predictors.R, 14_model_numeric.R, 15_model_yesno.R, 16_predict_cases.R
+httr         1.4.9      CRAN       required  01_pull_census.R, 04_provenance.R, 05_last_update.R
+jsonlite     2.0.0      CRAN       required  01_pull_census.R, 02_audit.R, 04_provenance.R, 05_last_update.R, 06_profile_audit.R, 08_codebook.R, 11_figure_style.R
+readr        2.2.0      CRAN       required  01_pull_census.R, 02_audit.R, 03_clean.R, 05_last_update.R, 06_profile_audit.R, 07_clean_plan.R, 08_codebook.R, 09_validate.R, 10_explore.R, 12_figures.R, 13_candidate_predictors.R, 14_model_numeric.R, 15_model_yesno.R, 16_predict_cases.R
+tibble       3.3.1      CRAN       required  02_audit.R, 03_clean.R, 07_clean_plan.R
+('optional' means a script uses the package only if it is installed.)
+
+How to restore these versions:
+Install the R version named above, then run the restore code below, which installs each listed package at its recorded version with remotes::install_version().
+The packages these depend on are installed at the newest versions that fit, unless you also pin them (the renv package can do that).
+
+Restore code (run in the R Console from the project folder):
+  install.packages("remotes")
+  v <- read.csv("documentation/software_versions.csv")
+  for (i in seq_len(nrow(v))) remotes::install_version(v$package[i], version = v$version[i])
