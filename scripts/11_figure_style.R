@@ -69,8 +69,10 @@ fig_palette <- rbind(
   pal("country", "HAITI",      "Haiti",      "#8D6F62"),
   pal("country", "INDONESIA",  "Indonesia",  "#7415B3"),
   pal("country", "EGYPT",      "Egypt",      "#543531"),
-  # every other country, when a figure shows many countries and names only the 12 above
-  pal("country", "OTHER",      "Other countries", "#CCCCCC")
+  # for figures that show many countries and name only some: the 12 above as one group
+  # (dark indigo), and every other country (mid gray)
+  pal("country", "PANEL",      "12 panel countries", "#090269"),
+  pal("country", "OTHER",      "Other countries",    "#B3B3B3")
 )
 
 # Rule that keeps a category's color the same everywhere: figures never pick a color

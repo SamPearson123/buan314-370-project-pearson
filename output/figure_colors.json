@@ -119,9 +119,14 @@
         "color": "#543531"
       },
       {
+        "value": "PANEL",
+        "label": "12 panel countries",
+        "color": "#090269"
+      },
+      {
         "value": "OTHER",
         "label": "Other countries",
-        "color": "#CCCCCC"
+        "color": "#B3B3B3"
       }
     ]
   }

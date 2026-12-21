@@ -72,8 +72,8 @@ tab4 <- d |>
             .groups = "drop") |>
   arrange(median) |>
   mutate(rank = row_number(),
-         panel = country_name %in% setdiff(fig_levels("country"), "OTHER"),
-         color = fig_color("country", ifelse(panel, country_name, "OTHER")))
+         panel = country_name %in% setdiff(fig_levels("country"), c("PANEL", "OTHER")),
+         color = fig_color("country", ifelse(panel, "PANEL", "OTHER")))
 
 # the title is the student's finding sentence; stop if the numbers in it stop matching the data
 low <- tab4[1, ]; high <- tab4[nrow(tab4), ]
@@ -103,15 +103,15 @@ draw_fig4 <- function() {
            ylab = "Supplier country, from lowest to highest median (99 countries)",
            title = title4,
            caption = fig_source(sum(tab4$rows),
-             note = "Dot = country median; bar = 25th to 75th percentile. Colored = the 12 panel countries."),
+             note = "Dot = country median; bar = 25th to 75th percentile. Dark = the 12 panel countries. Medians pool T-shirts and trousers; see Figure 9 for the split by garment."),
            log = "x", xat = xat, xlabels = format(xat, big.mark = ",", trim = TRUE),
            yaxis = FALSE, ygrid = FALSE)
   # bars and dots: gray countries first so colored ones are drawn on top
   ord <- order(tab4$panel, tab4$rank)
   segments(tab4$p25[ord], tab4$rank[ord], tab4$p75[ord], tab4$rank[ord],
-           col = tab4$color[ord], lwd = ifelse(tab4$panel[ord], 2, 1.2))
+           col = tab4$color[ord], lwd = ifelse(tab4$panel[ord], 2.2, 1.6))
   points(tab4$median[ord], tab4$rank[ord], pch = 19, col = tab4$color[ord],
-         cex = ifelse(tab4$panel[ord], 0.95, 0.7))
+         cex = ifelse(tab4$panel[ord], 1, 0.8))
   # names: lower half on the right, upper half on the left, spread so they do not overlap
   usr <- par("usr"); y_per_in <- diff(usr[3:4]) / par("pin")[2]
   gap <- 0.135 * y_per_in
@@ -129,7 +129,7 @@ draw_fig4 <- function() {
     segments(lab$median[idx], lab$rank[idx], x_col, yy,
              col = ifelse(lab$panel[idx], lab$color[idx], "#9A9A9A"), lwd = 0.7)
     text(x_col, yy, lab$lab_name[idx], pos = if (side == "right") 4 else 2, offset = 0.25,
-         cex = 0.78, col = fig_style$text, font = ifelse(lab$panel[idx], 2, 1))
+         cex = 0.78, col = fig_style$text, font = ifelse(lab$panel[idx] | lab$country_name[idx] %in% c("SENEGAL", "CANADA"), 2, 1))
   }
 }
 
@@ -140,6 +140,7 @@ cat("\nWhat is mapped to what in figure 4\n")
 cat("  Horizontal axis : median of", uv_label, "[unit_value_kg] per country (numeric, continuous, log scale)\n")
 cat("                    with a bar from the 25th to the 75th percentile (numeric)\n")
 cat("  Vertical axis   : country, in order of its median (categorical, ordered by the median)\n")
-cat("  Color           : the 12 panel countries in their fixed colors, all others gray (categorical, unordered)\n")
+cat("  Color           : the 12 panel countries in one dark color, all others gray (categorical, 2 groups, unordered)\n")
 cat("  Size            : slightly larger dots for the panel countries (same variable as color; no new variable)\n")
+cat("  Bold names      : the 12 panel countries, and the two countries named in the title (Senegal and Canada)\n")
 cat("  Shape / panel   : not used\n")
