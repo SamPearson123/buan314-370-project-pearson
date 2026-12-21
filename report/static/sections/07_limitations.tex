@@ -1,0 +1,10 @@
+\section{Limitations}
+\textbf{Coverage.} The data cover two garments, T-shirts and men's cotton trousers, in \nCountries{} supplier countries. Of the \nCountries{} countries, \nCountryFew{} have fewer than \minRows{} rows, so their results are unstable and they are left out of the country comparisons. Weight covers air and vessel shipments only, so goods moved by truck or rail, which matter for nearby suppliers such as Canada and Mexico, may be understated. Months are shown as the Census Bureau reported them on \pullDate{}; the Census Bureau revises earlier months, so a later pull can differ.
+
+\textbf{Who is missing.} Domestic production, other garments and other fabrics are not in the data. Rows with zero shipping weight (\nZeroWeight) were removed because a value per kilogram cannot be computed for them, and totals and groupings were removed to avoid double counting.
+
+\textbf{Measurement.} The currency of the value columns is not documented, so the report cannot say that the values are in dollars. The quantity field is empty in every row, so the value is per kilogram of shipping weight, not per garment, and a kilogram of trousers is not comparable with a kilogram of T-shirts in the way a piece would be. Rows flagged as unusual (\nEitherFlag) are kept, and they move some country medians a great deal (Figure~\ref{fig:flagged}). In the by-year and latest-\windowMonths{}-month views every group has fewer than \minRows{} rows.
+
+\textbf{What description cannot establish.} The tables and models show associations in monthly data. They do not show why a supplier's price changed or what would happen if the importer changed supplier.
+
+\textbf{How the models were judged.} Each model was judged on the rows it was fitted on. No rows were held back, so R-squared, root mean squared error and the share classified correctly do not show how well the models would predict new months or new cases. Predictions for a unit value a year earlier outside \lagMin{} to \lagMax{} reach beyond the data, as case three shows.

@@ -1,0 +1,9 @@
+\section*{Executive summary}
+A sourcing director at a mid-size U.S. apparel importer wants to know how import unit value, the import value per kilogram, differs and has changed across supplier countries and across two garments: knit cotton T-shirts and men's cotton trousers. The data are Census Bureau monthly import records: \nRows{} rows, one for each supplier country, garment and month from \firstMonth{} to \lastMonth. The currency is not documented.
+
+\textbf{Three findings.} First, the country sets the level. Among the \nCountryFull{} countries with at least \minRows{} rows, the median runs from \lowCountryMedian{} per kg for \lowCountry{} to \topCountryMedian{} for \topCountry; China, at \chinaMedian, is third lowest. Second, prices have moved in different directions. Mexico's yearly median rose from \mexicoStart{} in \yearStart{} to \mexicoEnd{} in \yearEnd, while China's fell from \chinaStart{} to \chinaEnd. Third, unusual values drive some country medians: leaving out the \nEitherFlag{} flagged rows (\shareEitherFlag\%) cuts Canada's median from \flagAllCanada{} to \flagLeftCanada.
+
+\textbf{What the models can and cannot do.} The regression for unit value explains \rsqNumPct\% of the variation, and its typical error, \rmseNum{} per kg, is about \rmseOverMedian{} times the overall median. The yes/no model for a rise of \threshold{} or more explains \rsqYesPct\% and classifies \shareCorrect\% of rows correctly, against \shareAlwaysNo\% for always answering ``no''. Both were judged on the \nUsed{} rows they were fitted on.
+
+\textbf{Recommendation.} Use the descriptive results to choose which supplier relationships to review first, starting with Mexico, Honduras and Nicaragua, whose medians rose. Do not use either model as a forecast.
+% CHECK: this recommendation is written by Claude from the results; change it if the decision-maker's view differs.

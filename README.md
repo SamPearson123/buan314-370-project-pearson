@@ -11,7 +11,7 @@ An exploratory analysis and two linear regression models of U.S. import unit val
 | Deliverable | Link |
 |---|---|
 | Static report (PDF, compiled from LaTeX in Overleaf) | [PLACEHOLDER: link to the PDF in `report/`] |
-| LaTeX source | [PLACEHOLDER: link to `report/static/`] |
+| LaTeX source (build in Overleaf: main file `main.tex`) | [report/static/](report/static/) |
 | Interactive report | [PLACEHOLDER: GitHub Pages address, `https://USERNAME.github.io/REPOSITORY/`] |
 | Recorded presentation | [PLACEHOLDER: video link] |
 | Slides (PDF) | [PLACEHOLDER: link to the file in `presentation/`] |
@@ -72,7 +72,7 @@ If a script fails, the master script stops, shows the last lines of that script'
 | `output/tables/` | Every summary table, model estimate, equation and prediction table, as CSV or text. |
 | `output/figures/` | The figures, as PNG and PDF, drawn by the scripts. |
 | `output/figure_colors.json` | The project's colors, written by `scripts/11_figure_style.R` and used by the interactive report. |
-| `report/static/` | LaTeX source and compiled PDF of the static report. |
+| `report/static/` | LaTeX source of the static report (`main.tex`, `sections/`, `references.bib`), the tables and numbers that script 18 writes into `generated/`, copies of the figures, and the compiled PDF. |
 | `presentation/` | Slides (PDF) and the recording link. |
 | `docs/` | The interactive report (`index.html`), served by GitHub Pages. |
 | `scratch/` | Throwaway trials; not part of the analysis and not tracked by git. |
@@ -103,6 +103,7 @@ Run order is the order in the table. All scripts are run from the project folder
 | 15 | `15_model_yesno.R` | Linear probability model of `rise_5pct` on the same predictors and rows. Estimates, equation, predictions outside 0 to 1, two-by-two table at a 0.5 cutoff, share of yes rows against the average prediction, one figure. | analysis file | `output/tables/q15a_...` to `q15e_...`, `output/figures/fig15_...` (PNG and PDF) | readr, dplyr |
 | 16 | `16_predict_cases.R` | Predictions from both models for three cases, flagged when a predictor value lies outside the data, with the arithmetic for one case. | analysis file | `output/tables/q16a_case_predictions.csv`, `output/tables/q16b_case_arithmetic.txt` | readr, dplyr |
 | 17 | `17_record_versions.R` | Records the R version and the version of every package the scripts load (found by reading the scripts' code), and lists any package that is loaded but missing from the record. | the scripts | `documentation/software_versions.txt`, `documentation/software_versions.csv` | none |
+| 18 | `18_report_inputs.R` | Builds the inputs of the static report from the saved tables: one LaTeX file of numbers (each read or computed from a table, with its source listed), the report's tables, and copies of the nine figures it uses. Reads only. | the tables, the analysis file, codebook, wrangling log, proposal | `report/static/generated/` (numbers, `numbers_sources.csv`, 9 table files), `report/static/figures/` | none |
 
 Scripts that rewrite a file in `documentation/` (04, 06, 08, 17) replace only the part they generate. The wrangling log, the plans, the prompt log and the postmortem are written by hand and are never changed by a script.
 

@@ -1,0 +1,77 @@
+% Static report. Build with pdfLaTeX and BibTeX (the default on Overleaf; main document: main.tex).
+% Every number in the text is a macro defined in generated/numbers.tex, which scripts/18_report_inputs.R writes from the saved tables.
+% Every table in generated/ is built by the same script from output/tables, documentation/codebook.md or documentation/wrangling_log.md.
+\documentclass[10pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=0.9in]{geometry}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{caption}
+\usepackage{pdflscape}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage{xspace}
+\usepackage[numbers]{natbib}
+\usepackage[hidelinks]{hyperref}
+\xspaceaddexceptions{\%}
+\captionsetup{font=small,labelfont=bf,skip=4pt,justification=raggedright,singlelinecheck=false}
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{0pt}
+\setlist{itemsep=1pt,topsep=2pt}
+\input{generated/numbers}
+
+% A figure: file name (without .pdf), label, caption. Height is limited so that two figures never fill a page.
+\newcommand{\reportfigure}[3]{\begin{figure}[tbp]\centering
+  \includegraphics[width=0.7\textwidth,height=0.33\textheight,keepaspectratio]{figures/#1.pdf}
+  \caption{#3}\label{#2}\end{figure}}
+
+\title{U.S. Apparel Import Unit Values:\\Which Suppliers Are Getting Costlier?}
+\author{Sam Pearson}
+\date{\today}
+
+\begin{document}
+\begin{titlepage}
+\centering
+\vspace*{1.2in}
+{\LARGE\bfseries U.S. Apparel Import Unit Values:\\[4pt] Which Suppliers Are Getting Costlier?\par}
+\vspace{0.5in}
+{\large Sam Pearson\par}
+\vspace{0.15in}
+BUAN 314-370\\
+University of San Diego\par
+\vspace{0.15in}
+\today\par
+\vspace{0.6in}
+\begin{tabular}{ll}
+Repository: & \url{https://github.com/SamPearson123/buan314-370-project-pearson}\\[3pt]
+Interactive report: & \url{https://sampearson123.github.io/buan314-370-project-pearson/}\\
+\end{tabular}
+% CHECK: the interactive report address assumes GitHub Pages is switched on for the docs folder; the README still shows it as a placeholder.
+% CHECK: there is no recording any more (you said it was dropped), so no recording address is listed.
+\end{titlepage}
+
+\input{sections/00_summary}
+\clearpage
+\input{sections/01_business_problem}
+\input{sections/02_data}
+\input{sections/03_preparing}
+\input{sections/04_exploratory}
+\input{sections/05_models}
+\input{sections/06_findings}
+\input{sections/07_limitations}
+\input{sections/08_next_steps}
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\appendix
+\clearpage
+\input{sections/A_codebook}
+\input{sections/B_wrangling}
+\input{sections/C_ai_use}
+\end{document}

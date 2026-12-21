@@ -1,0 +1,13 @@
+\section{Findings and recommendations}
+% CHECK: this section is written by Claude from the results and is not in your words. It interprets the findings because you asked for the whole report; edit it to say what you think.
+\textbf{The descriptive question.} Which suppliers have become relatively cheaper or costlier? Among the \nPanel{} major suppliers in Figure~\ref{fig:bytime}, Mexico, Honduras and Nicaragua have become costlier: Mexico's yearly median went from \mexicoStart{} to \mexicoEnd, Honduras's from \hondurasStart{} to \hondurasEnd{} and Nicaragua's from \nicaraguaStart{} to \nicaraguaEnd{} between \yearStart{} and \yearEnd. China and India have become cheaper, from \chinaStart{} to \chinaEnd{} and from \indiaStart{} to \indiaEnd. These yearly medians rest on \rowsPerPanelYear{} rows or fewer each. Levels also differ widely across countries: medians run from \lowCountryMedian{} to \topCountryMedian{} (Figure~\ref{fig:country}), and the garment comparison depends on the country (Figure~\ref{fig:gap}).
+
+\textbf{What the models add.} Little. The regression explains \rsqNumPct\% of the variation in unit value and is wrong by \rmseNum{} per kg on typical rows, about \rmseOverMedian{} times the overall median of \uvMedian. The yes/no model gets \shareCorrect\% of rows right, against \shareAlwaysNo\% for always saying ``no''. The most useful thing in the models is the country comparison with China, which repeats what the descriptive work already shows.
+
+\textbf{What the decision-maker should do or look at next.}
+\begin{itemize}
+\item Start the supplier review with the countries whose prices have been climbing, Mexico, Honduras and Nicaragua, and check whether the increases are in the contracts or in the mix of products.
+\item Do not use either model to set orders or forecast prices. Use the descriptive tables and figures as a map of where to look.
+\item Read country averages with the unusual values in mind: Canada's median falls from \flagAllCanada{} to \flagLeftCanada{} without them (Figure~\ref{fig:flagged}).
+\item Confirm the currency of the value columns with the Census Bureau before comparing these numbers with the importer's own costs.
+\end{itemize}

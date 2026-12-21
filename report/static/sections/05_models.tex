@@ -1,0 +1,73 @@
+\section{Predictive models}\label{sec:models}
+\subsection{The two problems}
+The regression problem is to predict the unit value of a country, garment and month at the start of that month. The classification problem is to predict whether that unit value will be \threshold{} or more above the same month a year earlier (the yes/no outcome). Both use only information available at the start of the month.
+
+Both models are ordinary linear models fitted on all rows that have every value, and no other rows are used. Those are the \nUsed{} rows that have a value from a year earlier; the other \nLeftOut{} rows (\shareLeftOut\%) cannot be used, and nothing was filled in for them. The regression is an ordinary linear regression. The yes/no model is a linear probability model, an ordinary linear regression of the yes/no outcome coded as zero or one, so its prediction is a probability-like number and is not forced to stay between zero and one. The data were not split into training and test sets, and no variables were chosen automatically.
+
+\subsection{The predictors and why they were chosen}
+The same three predictors are used in both models. (The reasoning below was written before any model was fitted.)
+\begin{itemize}
+\item \textbf{Unit value a year earlier.} A supplier's price for a garment tends to stay close to what it was a year earlier, so I expected a higher value a year ago to go with a higher value now in the regression. For the yes/no outcome the sign should reverse, because the outcome compares this month with that same earlier value.
+\item \textbf{Garment.} The medians in Table~\ref{tab:garment} are close, so I expected little difference between T-shirts and trousers.
+\item \textbf{Country.} Which country supplies the goods sets the price level, and China is among the lowest-priced suppliers, so each country is compared with China. There are \nCountryTerms{} country terms, one for each country except China that appears in the rows used.
+\end{itemize}
+Month of the year and calendar year were considered and left out, because each explained almost none of the variation. Anything measured in the same month (weight, freight, duty, value) is not known at the start of the month, and landed cost, year-over-year change and the unusual-value flag are versions of the targets.
+% CHECK: the percentages for month of the year and year are in the model plan (documentation/model_plan.md); they are not repeated here because they are not in a table in output/tables that this script reads.
+
+\subsection{Regression for unit value}
+\textbf{Fitted equation.} With \nEstimates{} estimates in all, the equation is
+\[
+\begin{aligned}\widehat{\text{unit value}} ={}& (\bInterceptNum) + (\bLagNum)\times\text{(unit value a year earlier)}\\ &+ (\bGarNum)\times\text{Trousers} + \sum_{c}\beta_c\,\text{Country}_c ,\end{aligned}
+\]
+where Trousers equals one for trousers and zero for T-shirts, Country$_c$ equals one for country $c$ and zero otherwise, and the \nCountryTerms{} country terms $\beta_c$ are in the saved table. Table~\ref{tab:estimates} shows the intercept, the two other slopes and the \nPanelShown{} panel countries other than China.
+
+\textbf{What each slope means.} In the sentences below, USD per kg is an assumption: the source does not state the currency.
+% CHECK: the sentences are from your interpretation draft with these changes only: numbers are filled in from the tables, "1 USD" is written "one USD" and "1,000 USD" is written "a thousand USD".
+\begin{enumerate}
+\item Holding the country and the garment fixed, a row whose unit value a year earlier was one USD per kg higher has a unit value that is, on average, \bLagNum{} USD per kg higher.
+\item Holding the country and the unit value a year earlier fixed, trousers rows have a unit value that is, on average, \bGarNum{} USD per kg higher than T-shirt rows.
+\item Holding the garment and the unit value a year earlier fixed, Canada rows have a unit value that is, on average, \bCtyNumCanada{} USD per kg higher than China rows (\nCtyNumCanada{} rows for Canada).
+\item Holding the garment and the unit value a year earlier fixed, the difference between Mexico and China is \bCtyNumMexico{} USD per kg, but this estimate is small next to its standard error of \seCtyNumMexico, so the data do not separate it from zero.
+\end{enumerate}
+
+\textbf{How well it fits.} The model accounts for \rsqNumPct\% of the variation in unit value across the \nUsed{} rows it was fitted on, and its typical error on those rows is \rmseNum{} USD per kg (root mean squared error). Table~\ref{tab:fit} shows the measures. Figure~\ref{fig:pva} plots the predictions against the actual values, and Figure~\ref{fig:err} the errors against the predictions. The largest values, those for Canada, pull the fit.
+\reportfigure{fig14a_predicted_vs_actual}{fig:pva}{Predicted against actual unit value for the \nUsed{} rows used. A perfect prediction would lie on the dashed line. Source: \texttt{output/tables/q14c\_numeric\_fitted\_values.csv}.}
+\reportfigure{fig14b_errors_vs_predicted}{fig:err}{Prediction errors against predictions for the regression. Source: \texttt{output/tables/q14c\_numeric\_fitted\_values.csv}.}
+
+\begin{table}[tbp]\centering\footnotesize
+\input{generated/tab_estimates}
+\caption{Estimates of both models. Each country is compared with China and trousers with T-shirts. ``Rows'' is the number of rows used for that country. Sources: \texttt{q14a\_numeric\_estimates.csv} and \texttt{q15a\_yesno\_estimates.csv}.}\label{tab:estimates}
+\end{table}
+\begin{table}[tbp]\centering\small
+\input{generated/tab_fit}
+\caption{Fit of the two models on the rows they were fitted on. Sources: \texttt{q14b\_numeric\_fit\_summary.csv} and \texttt{q15b\_yesno\_fit\_summary.csv}.}\label{tab:fit}
+\end{table}
+
+\subsection{Linear probability model for a rise of \threshold{} or more}
+\textbf{Fitted equation.} The equation has the same form with the yes/no outcome on the left:
+\[
+\begin{aligned}\widehat{P(\text{rise})} ={}& (\bInterceptYes) + (\bLagYes)\times\text{(unit value a year earlier)}\\ &+ (\bGarYes)\times\text{Trousers} + \sum_{c}\gamma_c\,\text{Country}_c .\end{aligned}
+\]
+
+\textbf{What each slope means.}
+% CHECK: sentence 7 below is as in your draft. It says "holding the country ... fixed" and then also states the Mexico-versus-China comparison, which does not hold the country fixed. It is left unchanged for you to decide.
+\begin{enumerate}\setcounter{enumi}{4}
+\item Holding the country and the garment fixed, each additional thousand USD per kg in the unit value a year earlier goes with a \bLagYesPerThousandPts{} percentage point lower probability of a rise of \threshold{} or more.
+\item Holding the country and the unit value a year earlier fixed, trousers rows have a probability of a rise of \threshold{} or more that is \bGarYesPts{} percentage points higher than T-shirt rows, and Mexico rows have a probability that is \bMexicoYesPts{} percentage points higher than China rows.
+\end{enumerate}
+The model accounts for \rsqYesPct\% of the variation in the yes/no outcome. At the \cutoff{} cutoff it classifies \shareCorrect\% of the \nUsed{} rows correctly (\nCorrect{} rows), against \shareAlwaysNo\% for always guessing ``no'' (\nAlwaysNo{} rows). Table~\ref{tab:twobytwo} is the classification table. The model predicts ``yes'' for \nPredYes{} rows and is right for \nPredYesRight{} of them.
+
+\textbf{Predictions outside zero to one.} The predictions run from \predMin{} to \predMax. Of these, \nBelowZero{} are below zero and \nAboveOne{} are above one, \nOutside{} in all, or \shareOutside\% of the \nUsed{} rows. They are left as they are. Figure~\ref{fig:prob} compares the predictions for the rows that were a rise with those that were not.
+\begin{table}[tbp]\centering\small
+\input{generated/tab_twobytwo}
+\caption{Predictions against actual outcomes at the \cutoff{} cutoff, on the \nUsed{} rows used. Source: \texttt{output/tables/q15e\_yesno\_two\_by\_two.csv}.}\label{tab:twobytwo}
+\end{table}
+\reportfigure{fig15_predicted_probability_by_actual}{fig:prob}{Share of rows in each band of predicted probability, separately for rows that were a rise and rows that were not. The dashed line is the \cutoff{} cutoff. Source: \texttt{output/tables/q15c\_yesno\_fitted\_values.csv}.}
+
+\subsection{Predictions for three cases}
+Table~\ref{tab:cases} gives both models' predictions for three cases. The cases are illustrations chosen to show how the models behave, not cases supplied by the decision-maker. Case one is Mexico trousers at about its median value a year earlier, and case two is China T-shirts at a low value. Case three uses a value a year earlier of \caseThreeLag, far beyond the largest value in the data (\lagMax), to show what happens outside the data: the regression predicts \caseThreeNum{} and the yes/no model predicts a probability of \caseThreeYes, which is impossible. Predictions outside the range of the data (\lagMin{} to \lagMax) are not trustworthy.
+% CHECK: replace the three illustrative cases with the decision-maker's real cases by editing the case table in scripts/16_predict_cases.R and rerunning scripts 16 and 18.
+\begin{table}[tbp]\centering\footnotesize
+\input{generated/tab_cases}
+\caption{Predictions for three illustrative cases. Source: \texttt{output/tables/q16a\_case\_predictions.csv}.}\label{tab:cases}
+\end{table}

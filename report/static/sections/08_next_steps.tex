@@ -1,0 +1,7 @@
+\section{Next steps}\label{sec:next}
+\textbf{Testing and improving the predictions (BUAN 381).} The models should be judged on months they were not fitted to. That means fitting on earlier months and testing on later ones, which matches how the director would use them. Other predictors known at the start of a month, such as values from more than a year earlier, could then be tried, and the linear form could be compared with other models, with every comparison made on held-out rows.
+
+\textbf{The prescriptive statement again.} The decision is what share of planned volume to allocate to each supplier country for a season. The objective is to minimize expected landed cost per kilogram, which is the CIF value plus calculated duty divided by shipping weight. The constraints are that no country exceeds \capShare{} of volume and that at least \minCountries{} countries are used.
+% CHECK: the constraints are your assumptions from the proposal.
+
+\textbf{Further data needed.} The data do not contain the decision variable, the volume given to each country. They also lack the information the decision depends on: supplier capacity, lead times, reliability and the importer's own contract prices. Without these, historical landed cost by country could feed an allocation, but it would not be a recommendation that could be carried out.

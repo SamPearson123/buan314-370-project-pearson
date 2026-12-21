@@ -1,0 +1,19 @@
+{\footnotesize
+\begin{longtable}{p{0.04\linewidth}p{0.38\linewidth}p{0.07\linewidth}p{0.07\linewidth}p{0.30\linewidth}}
+Step & What was done & Rows before & Rows after & Reason \\
+\hline
+\endhead
+7.0 & Read the raw file and converted the 8 measure columns from text to numbers. & 25,558 & 25,558 & The API returns text. Plan item 11 (numbers). \\ \hline
+7.1 & Removed 4,224 rows for totals and country groupings. & 25,558 & 21,334 & Groupings overlap the individual countries. Plan item 1, option A, approved 2026-12-20. \\ \hline
+7.2 & Created \texttt{weight\_\allowbreak{}kg} (air + vessel, kg). Removed 4,678 rows where it is zero. & 21,334 & 16,656 & A value per kg cannot be computed without weight. Plan item 2, option A, approved 2026-12-20. \\ \hline
+7.3 & Created \texttt{unit\_\allowbreak{}value\_\allowbreak{}kg}, \texttt{freight\_\allowbreak{}per\_\allowbreak{}kg}, \texttt{landed\_\allowbreak{}cost\_\allowbreak{}kg} and \texttt{duty\_\allowbreak{}rate}. \texttt{duty\_\allowbreak{}rate} is blank in 1,016 rows where dutiable value is 0. No rows removed. & 16,656 & 16,656 & Per-kg outcome accepted by the instructor. Plan item 8, option A. \\ \hline
+7.4 & Created \texttt{unit\_\allowbreak{}value\_\allowbreak{}lag12}, \texttt{yoy\_\allowbreak{}change} and \texttt{rise\_\allowbreak{}5pct}. 3,780 rows are blank because there is no value a year earlier (rise\_5pct: 5,668 yes, 7,208 no). No rows removed. & 16,656 & 16,656 & Plan item 7, option B: keep the rows and leave the three columns blank. \\ \hline
+7.5 & Kept the 2 rows where calculated duty is above dutiable value. Marked \texttt{CAL\_\allowbreak{}DUT\_\allowbreak{}MO}, \texttt{duty\_\allowbreak{}rate} and \texttt{landed\_\allowbreak{}cost\_\allowbreak{}kg} as missing in them (6 values). & 16,656 & 16,656 & Plan item 4, option B. Predicted at most 2 rows. \\ \hline
+7.6 & Kept \texttt{GEN\_\allowbreak{}QY1\_\allowbreak{}MO} and marked all 16,656 values as missing. & 16,656 & 16,656 & Census says quantity is only used at the 10-digit HS level, so the zeros are not real counts. Plan item 3, option C. \\ \hline
+7.7 & Added \texttt{charges\_\allowbreak{}exceed\_\allowbreak{}value} (71 rows marked 1) and \texttt{extreme\_\allowbreak{}unit\_\allowbreak{}value} (1,293 rows marked 1). No values changed. & 16,656 & 16,656 & Plan items 5 and 6, option C. Predicted at most 72 and at most 1,383. The extreme-value bounds, -223.69 to 332.26, come from all 25,558 raw rows as in the audit. \\ \hline
+7.8 & Left gaps as they are. Counted 8,106 missing country-garment-months inside 212 of 346 series. & 16,656 & 16,656 & Plan item 9, option A. Count only, nothing changed. \\ \hline
+7.9 & Turned the month into a date (first day of the month). Added \texttt{year}, \texttt{month\_\allowbreak{}of\_\allowbreak{}year} and \texttt{garment}. & 16,656 & 16,656 & Plan items 11 and 12. Garment labels are the analyst's, not official HTS names. \\ \hline
+7.10 & Renamed the 12 source columns (for example \texttt{GEN\_\allowbreak{}VAL\_\allowbreak{}MO} to \texttt{import\_\allowbreak{}value}, \texttt{time} to \texttt{month}) and reordered the columns. No values changed. & 16,656 & 16,656 & Plan item 10, option B. \\ \hline
+7.11 & Ran checks for duplicates, unexpected blanks, negatives, CIF below value, other HS codes, months outside the period, and country names or codes spelled two ways. All passed. & 16,656 & 16,656 & Plan item 13, option B. \\ \hline
+\end{longtable}
+}

@@ -1,0 +1,10 @@
+\section{Business problem}
+The decision-maker is a sourcing director at a mid-size U.S. apparel importer. The director reviews supplier relationships and plans the volume each supplier will ship for a season. Three problem statements describe what the director needs, each in the course's five-part form (the full statements are in the project repository).
+
+\textbf{Descriptive (what happened).} Before the next supplier review, understand how import unit value differs and has changed across supplier countries and across two garments. The outcome is import unit value, the import value per kilogram of air plus vessel shipping weight. One row is one supplier country, one garment and one month of U.S. imports, from \firstMonth{} to \lastMonth. The value of the answer is to show which suppliers have become relatively cheaper or costlier, so the director knows which relationships to review.
+
+\textbf{Predictive (what could happen).} Know, at the start of each month and using only earlier months, (a) the expected unit value for that month and (b) whether it will be \threshold{} or more above the same month a year earlier. The value is an early warning of price rises so that orders can be adjusted before the season is committed.
+
+\textbf{Prescriptive (what should be done).} Decide what share of planned volume to give each supplier country for a season, so as to lower expected landed cost per kilogram without concentrating supply in one country.
+
+This report takes up the descriptive and the predictive statements. Sections~\ref{sec:explore} and~\ref{sec:models} answer them. The prescriptive statement is restated in Section~\ref{sec:next} as the next step, because the data do not contain the volume decision or the constraints it needs.

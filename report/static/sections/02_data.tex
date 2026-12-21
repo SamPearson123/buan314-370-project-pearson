@@ -1,0 +1,14 @@
+\section{Data}\label{sec:data}
+\textbf{Source and provenance.} The data come from the U.S. Census Bureau's monthly imports-by-Harmonized-System-code data set, which the Census Bureau compiles mainly from customs submissions \citep{censusimports}. The data set is released under the CC0 public domain dedication, and the Census Bureau's terms of service also apply \citep{censustos}. The data were pulled from the Census Bureau's data interface on \pullDate{} in \nRequests{} requests, one for each month and garment code, and combined without changing any value into a raw file of \nRaw{} rows. The raw file is never edited. This product uses the Census Bureau Data API but is not endorsed or certified by the Census Bureau.
+% CHECK: the README says this attribution wording is still to be checked against the Terms of Service page.
+
+\textbf{What one row is.} One row is one supplier country, one garment and one month of U.S. imports. The two garments are knit cotton T-shirts (HS code \hsTshirts) and men's cotton trousers (HS code \hsTrousers).
+
+\textbf{Size and coverage.} The analysis file has \nRows{} rows and \nCols{} columns, covering \nCountries{} supplier countries and \nMonths{} months from \firstMonth{} to \lastMonth. There are \nTshirts{} T-shirt rows (\shareTshirts\%) and \nTrousers{} trousers rows (\shareTrousers\%). Only individual countries are kept; Census rows for totals and regional groupings are removed (Section~\ref{sec:prep}). Weight covers air and vessel shipments only.
+
+\textbf{Units.} Shipping weight is in kilograms, following the Census Bureau's guide \citep{censusguide}. The data dictionary gives no unit for the value columns and no source read for this project states the currency, so the currency of every value is undocumented and the report gives values per kilogram without a currency. Table~\ref{tab:keyvars} lists the variables the report uses. The full codebook is in Appendix~\ref{app:codebook}.
+
+\begin{table}[tbp]\centering\footnotesize
+\input{generated/tab_keyvars}
+\caption{Key variables. Labels in quotation marks are quoted from the Census Bureau's data dictionary; the others are labels written for this project, because the dictionary is silent. Source: the codebook, \texttt{documentation/codebook.md}.}\label{tab:keyvars}
+\end{table}

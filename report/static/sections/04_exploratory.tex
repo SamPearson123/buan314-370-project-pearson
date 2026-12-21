@@ -1,0 +1,46 @@
+\section{Exploratory analysis}\label{sec:explore}
+This section answers the descriptive statement, one sub-question at a time. Countries are shown only when they have at least \minRows{} rows in the comparison (\nCountryFull{} of the \nCountries{} countries; \nCountryFew{} have fewer). The choice only decides which countries are shown; no rows are removed.
+
+\subsection{What does unit value look like, and does it differ by garment?}
+Across all \nRows{} rows the median unit value is \uvMedian{} per kg and the middle half runs from \uvLowerQ{} to \uvUpperQ. The mean is \uvMean, about \uvMeanRatio{} times the median, and the maximum is \uvMax{} (standard deviation \uvSD). The distribution is therefore very lopsided: \nExtreme{} rows (\shareExtreme\%) fall outside the screening range of \loExtreme{} to \hiExtreme.
+
+Table~\ref{tab:garment} compares the garments. T-shirts have a median of \medianTshirts{} (\nTshirts{} rows) and trousers \medianTrousers{} (\nTrousers{} rows). The means are \meanTshirts{} and \meanTrousers, so a few very large trousers values pull the trousers mean far above its median.
+% CHECK: your expectation in the EDA plan was that T-shirts would be higher; the medians show the opposite, by a small margin. The text does not say more than the numbers.
+
+\begin{table}[tbp]\centering\small
+\input{generated/tab_garment}
+\caption{Unit value per kilogram by garment (currency not documented). Source: \texttt{output/tables/q03\_unit\_value\_by\_garment.csv}.}\label{tab:garment}
+\end{table}
+
+\subsection{How does unit value differ across supplier countries?}
+Figure~\ref{fig:country} shows the median and the middle half of unit value for each of the \nCountryFull{} countries. Medians run from \lowCountryMedian{} for \lowCountry{} to \topCountryMedian{} for \topCountry{} (\topCountryRows{} rows). China's median is \chinaMedian, the third lowest, and Mexico's is \mexicoMedian.
+\reportfigure{fig04_unit_value_by_country}{fig:country}{Median unit value by supplier country, for the countries with at least \minRows{} rows. Bars show the lower to upper quartile; dark points are the \nPanel{} panel countries of Figure~\ref{fig:bytime}. Both garments are pooled. Source: \texttt{output/tables/q04\_unit\_value\_by\_country.csv}.}
+
+Figure~\ref{fig:gap} splits the medians by garment for the \nBoth{} countries that have at least \minRows{} rows for both garments. Trousers have the higher median in \nTrousersHigher{} of them and T-shirts in \nTshirtsHigher; \nDroppedBoth{} countries are left out because one garment has too few rows.
+\reportfigure{fig09_garment_gap_by_country}{fig:gap}{Median unit value for T-shirts and trousers, by country. Each line joins one country's two medians. Source: \texttt{output/tables/q09a\_unit\_value\_by\_country\_and\_garment.csv}.}
+
+\subsection{Which supporting measures move with unit value?}
+Figure~\ref{fig:freight} plots unit value per kg against freight per kg. They move together (correlation \rFreight, \nRows{} rows), while unit value barely moves with total weight (\rWeight, \nRows{} rows) or duty rate (\rDuty, \nDutyPairs{} rows). The link to freight is not the same in both garments: the correlation is \rFreightTshirts{} for T-shirts (\rFreightRowsTshirts{} rows) and \rFreightTrousers{} for trousers (\rFreightRowsTrousers{} rows). Because unit value and freight per kg are both divided by the same shipping weight, part of their correlation is built in.
+\reportfigure{fig05_freight_vs_unit_value}{fig:freight}{Unit value per kg against freight per kg, both on log scales. A random sample of the rows is drawn; the correlations in the text use all rows. Source: \texttt{output/tables/q05a\_correlation\_with\_unit\_value.csv}.}
+
+\subsection{How has unit value changed over time and by country?}
+The monthly median over both garments was \monthMedianFirst{} in \firstMonth{} (\monthRowsFirst{} rows) and \monthMedianLast{} in \lastMonth{} (\monthRowsLast{} rows). Figure~\ref{fig:bytime} shows the yearly median for the \nPanel{} countries that have every month and the highest total import value. Mexico's rises from \mexicoStart{} in \yearStart{} to \mexicoEnd{} in \yearEnd, Honduras's from \hondurasStart{} to \hondurasEnd{} and Nicaragua's from \nicaraguaStart{} to \nicaraguaEnd. China's falls from \chinaStart{} to \chinaEnd{} and India's from \indiaStart{} to \indiaEnd. Every point rests on \rowsPerPanelYear{} rows or fewer, fewer than the \minRows{} used elsewhere; \yearPartial{} is a partial year.
+\reportfigure{fig08_unit_value_by_country_year}{fig:bytime}{Median unit value by calendar year for the \nPanel{} panel countries (same vertical scale in every panel). Open circles mark the partial last year. Source: \texttt{output/tables/q08\_unit\_value\_by\_country\_and\_year.csv}.}
+
+The latest \windowMonths{} months cannot be ranked by country. Each of the \nCountriesWindow{} countries has at most \maxRowsWindow{} rows in the window, and all \nFlaggedWindow{} are on fewer than \minRows{} rows, so no figure is drawn.
+
+\subsection{Where does a rise of \threshold{} or more happen most often?}
+T-shirts rose by \threshold{} or more in \riseShareTshirts\% of rows (\riseYesTshirts{} of \riseRowsTshirts) and trousers in \riseShareTrousers\% (\riseYesTrousers{} of \riseRowsTrousers). Among the \nRiseCountries{} countries with at least \minRows{} rows that have a value from a year earlier, the share runs from \riseLowShare\% in \riseLowCountry{} (\riseLowRows{} rows) to \riseHighShare\% in \riseHighCountry{} (\riseHighRows{} rows).
+
+\subsection{Do unusual values move the results?}
+In all, \nEitherFlag{} rows (\shareEitherFlag\%) carry at least one flag. Figure~\ref{fig:flagged} repeats the country medians without them. The median changes in \nMedianChanged{} of the \nMedianCountries{} countries. Canada's falls from \flagAllCanada{} (\flagRowsAllCanada{} rows) to \flagLeftCanada{} (\flagRowsLeftCanada{} rows), and Mexico's from \flagAllMexico{} (\flagRowsAllMexico{} rows) to \flagLeftMexico{} (\flagRowsLeftMexico{} rows).
+\reportfigure{fig11_flagged_rows_effect}{fig:flagged}{Country medians with all rows and with flagged rows left out. Open green dots mark countries with fewer than \minRows{} rows left. Source: \texttt{output/tables/q11b\_country\_medians\_with\_and\_without\_flagged.csv}.}
+
+\subsection{Which numeric variables move together?}
+Figure~\ref{fig:heat} is the correlation matrix, and Table~\ref{tab:corr} gives the two columns the models care about. Each pair uses the rows where both values exist, from \nPairsMin{} to \nPairsMax{} rows. Leaving out the columns built from unit value itself, the strongest link is with freight per kg (\rFreightMatrix), then with its own value a year earlier (\rLag). For the yes/no outcome, the largest correlation in absolute value is \riseMaxAbs, with \riseTopVar. Several columns are built from the same weight, so some correlations are built in.
+\reportfigure{fig12_correlation_heatmap}{fig:heat}{Correlation matrix of the numeric columns. Source: \texttt{output/tables/q12c\_correlation\_matrix\_all\_numeric.csv}.}
+
+\begin{table}[tbp]\centering\footnotesize
+\input{generated/tab_correlations}
+\caption{Correlation of every other numeric column with unit value per kg and with the yes/no outcome, and the number of rows behind each. Sources: \texttt{q12c\_correlation\_matrix\_all\_numeric.csv} and \texttt{q12d\_pair\_counts\_all\_numeric.csv}.}\label{tab:corr}
+\end{table}
