@@ -110,6 +110,44 @@ table.data tbody tr:last-child td { border-bottom: 2px solid var(--text); }
 table.data td.num, table.data th.num { text-align: right; font-variant-numeric: tabular-nums; }
 table.data td.num { white-space: nowrap; }
 
+/* Figure 1 (and the interactive figures that follow): chart area, legend, tooltip */
+.fig-title { margin: 0 0 0.5rem; font-weight: 700; font-size: 1.05rem; line-height: 1.35; }
+.legend { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; margin: 0 0 0.5rem; padding: 0; list-style: none; font-size: 0.85rem; color: var(--caption); }
+.legend li { display: flex; align-items: center; gap: 0.35rem; margin: 0; }
+.legend svg { flex: none; }
+.chart { position: relative; width: 100%; }
+.chart svg { display: block; width: 100%; height: auto; overflow: visible; font-family: inherit; touch-action: pan-y; }
+.chart svg:focus-visible { outline: 3px solid var(--color-garment-trousers); outline-offset: 2px; }
+.chart .grid { stroke: var(--grid); stroke-width: 1; }
+.chart .axis-line { stroke: var(--axis); stroke-width: 1; }
+.chart .tick-label, .chart .axis-title { fill: var(--axis); }
+.chart .axis-title { fill: var(--text); }
+.chart .name-label { fill: var(--text); }
+.chart .tip { position: absolute; z-index: 2; max-width: 17rem; padding: 0.45rem 0.6rem; background: #fff; color: var(--text); border: 1px solid var(--axis); border-radius: 4px; box-shadow: 0 2px 8px rgba(0,0,0,0.18); font-size: 0.82rem; line-height: 1.35; pointer-events: none; }
+.chart .tip[hidden] { display: none; }
+.chart .tip b { display: block; margin-bottom: 0.15rem; }
+.chart-hint { margin: 0.25rem 0 0; color: var(--caption); font-size: 0.82rem; }
+
+.controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; margin: 0 0 0.6rem; font-size: 0.88rem; }
+.controls button { font: inherit; padding: 0.3rem 0.65rem; border: 1px solid var(--axis); border-radius: 4px; background: #fff; color: var(--text); cursor: pointer; }
+.controls button[aria-pressed="true"] { background: var(--text); color: #fff; border-color: var(--text); }
+.controls button:focus-visible, .toggle input:focus-visible { outline: 3px solid var(--color-garment-trousers); outline-offset: 2px; }
+.toggle { display: inline-flex; align-items: center; gap: 0.45rem; margin: 0 0 0.6rem; font-size: 0.9rem; cursor: pointer; }
+.toggle input { width: 1.1rem; height: 1.1rem; }
+.chart .name-label { paint-order: stroke; stroke: var(--bg); stroke-width: 3px; stroke-linejoin: round; }
+.chart .cell-num { fill: #fff; pointer-events: none; }
+.chart .panel-title { font-weight: 700; fill: var(--text); }
+
+.explorer-controls { display: flex; flex-wrap: wrap; gap: 0.75rem 1.5rem; margin: 0 0 0.75rem; }
+.explorer-controls fieldset { margin: 0; padding: 0.4rem 0.75rem 0.5rem; border: 1px solid var(--axis); border-radius: 6px; min-width: 0; }
+.explorer-controls legend { padding: 0 0.3rem; font-weight: 700; font-size: 0.9rem; }
+.explorer-controls label { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 2.75rem; margin-right: 0.9rem; font-size: 0.95rem; cursor: pointer; }
+.explorer-controls label:last-child { margin-right: 0; }
+.explorer-controls input { width: 1.2rem; height: 1.2rem; }
+.explorer-controls input:focus-visible { outline: 3px solid var(--color-garment-trousers); outline-offset: 2px; }
+.explorer-empty { margin: 1rem 0; padding: 1rem; border: 2px dashed var(--axis); border-radius: 6px; text-align: center; font-weight: 600; }
+table.data tr.group th { background: #fafafa; border-top: 1px solid var(--axis); text-align: left; }
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .status { margin-top: 3rem; padding-top: 0.75rem; border-top: 1px solid var(--grid); color: var(--caption); font-size: 0.88rem; }
 
 @media (max-width: 40rem) {
@@ -265,47 +303,60 @@ table.data td.num { white-space: nowrap; }
 <h3 id="q-country">4.2 How does unit value differ across supplier countries?</h3>
 <p><a href="#fig-country">Figure 1</a> shows the median and the middle half of unit value for each of the <span class="n" data-n="nCountryFull">99</span> countries. Medians run from <span class="n" data-n="lowCountryMedian">4.3</span> for <span class="n" data-n="lowCountry">Senegal</span> to <span class="n" data-n="topCountryMedian">3,184</span> for <span class="n" data-n="topCountry">Canada</span> (<span class="n" data-n="topCountryRows">208</span> rows). China's median is <span class="n" data-n="chinaMedian">7.83</span>, the third lowest, and Mexico's is <span class="n" data-n="mexicoMedian">68.74</span>.</p>
 <figure class="fig" id="fig-country" data-view="fig04_country_dots">
-  <div class="placeholder" role="img" aria-label="Placeholder for Figure 1, median unit value by supplier country">
-    <p class="ph-title">Figure 1 goes here</p>
-    <p><span class="tag">Interactive: hover</span></p>
-    <p class="ph-info">Dot plot of the median unit value of each country, with a bar from the 25th to the 75th percentile. Pointing at a dot will show the country, its rank, the median, the quartiles and the rows behind them.</p>
-    <p class="ph-note">Data in this file: <span class="ph-count">…</span> records.</p>
+  <p class="fig-title" id="fig-country-title">Among the <span class="n" data-n="nCountryFull">99</span> countries with at least <span class="n" data-n="minRows">30</span> rows, the median runs from <span class="n" data-n="lowCountryMedian">4.3</span> per kg for <span class="n" data-n="lowCountry">Senegal</span> to <span class="n" data-n="topCountryMedian">3,184</span> for <span class="n" data-n="topCountry">Canada</span>.</p>
+  <ul class="legend" aria-hidden="true">
+    <li><svg width="30" height="12"><line x1="2" y1="6" x2="28" y2="6" stroke="var(--color-country-other)" stroke-width="2"/><circle cx="15" cy="6" r="3.5" fill="var(--color-country-other)"/></svg><span>Other country: dot = median, bar = 25th to 75th percentile</span></li>
+    <li><svg width="30" height="12"><line x1="2" y1="6" x2="28" y2="6" stroke="var(--color-country-panel)" stroke-width="2.2"/><circle cx="15" cy="6" r="4" fill="var(--color-country-panel)"/></svg><span>One of the <span class="n" data-n="nPanel">12</span> panel countries</span></li>
+  </ul>
+  <div class="chart" id="chart-country" role="group" aria-labelledby="fig-country-title">
+    <noscript><p class="ph-note">This figure needs JavaScript.</p></noscript>
   </div>
-  <figcaption><strong>Figure 1.</strong> Median unit value by supplier country, for the countries with at least <span class="n" data-n="minRows">30</span> rows. Bars show the lower to upper quartile; dark points are the <span class="n" data-n="nPanel">12</span> panel countries of <a href="#fig-bytime">Figure 4</a>. Both garments are pooled. Source: <code>output/tables/q04_unit_value_by_country.csv</code>.</figcaption>
+  <p class="chart-hint" id="chart-country-hint">Point at a row, tap it, or focus the chart and use the up and down arrow keys to read a country.</p>
+  <figcaption><strong>Figure 1.</strong> Median unit value by supplier country, for the countries with at least <span class="n" data-n="minRows">30</span> rows. Bars show the lower to upper quartile; dark points are the <span class="n" data-n="nPanel">12</span> panel countries of <a href="#fig-bytime">Figure 4</a>. Both garments are pooled. Source: <code>output/tables/q04_unit_value_by_country.csv</code>. Rows shown: <span id="fig-country-rows">…</span> (U.S. Census Bureau monthly imports by HS code, <span class="n" data-n="hsTshirts">610910</span> and <span class="n" data-n="hsTrousers">620342</span>, <span class="n" data-n="firstMonth">January 2018</span> to <span class="n" data-n="lastMonth">September 2026</span>).</figcaption>
 </figure>
 <p><a href="#fig-gap">Figure 2</a> splits the medians by garment for the <span class="n" data-n="nBoth">80</span> countries that have at least <span class="n" data-n="minRows">30</span> rows for both garments. Trousers have the higher median in <span class="n" data-n="nTrousersHigher">61</span> of them and T-shirts in <span class="n" data-n="nTshirtsHigher">19</span>; <span class="n" data-n="nDroppedBoth">19</span> countries are left out because one garment has too few rows.</p>
 <figure class="fig" id="fig-gap" data-view="fig09_garment_within_country">
-  <div class="placeholder" role="img" aria-label="Placeholder for Figure 2, T-shirts and trousers within each country">
-    <p class="ph-title">Figure 2 goes here</p>
-    <p><span class="tag">Interactive: hover and sort</span></p>
-    <p class="ph-info">For each country, the median for T-shirts and for trousers joined by a line. Pointing at a country will show both medians and both row counts; buttons will sort the countries by the T-shirt median, the trousers median or the gap between them.</p>
-    <p class="ph-note">Data in this file: <span class="ph-count">…</span> records.</p>
+  <p class="fig-title" id="fig-gap-title">Trousers have the higher median in <span class="n" data-n="nTrousersHigher">61</span> of the <span class="n" data-n="nBoth">80</span> countries that have at least <span class="n" data-n="minRows">30</span> rows for both garments, and T-shirts in <span class="n" data-n="nTshirtsHigher">19</span>.</p>
+  <ul class="legend" aria-hidden="true">
+    <li><svg width="16" height="12"><circle cx="8" cy="6" r="4" fill="var(--color-garment-t-shirts)"/></svg><span>T-shirts (HS <span class="n" data-n="hsTshirts">610910</span>)</span></li>
+    <li><svg width="16" height="12"><path d="M8 1.5 L12.5 6 L8 10.5 L3.5 6 Z" fill="var(--color-garment-trousers)"/></svg><span>Trousers (HS <span class="n" data-n="hsTrousers">620342</span>)</span></li>
+  </ul>
+  <div class="controls" role="group" aria-label="Sort the countries by">
+    <span>Sort by:</span>
+    <button type="button" data-sort="gap" aria-pressed="true">Gap between garments</button>
+    <button type="button" data-sort="ts" aria-pressed="false">T-shirt median</button>
+    <button type="button" data-sort="tr" aria-pressed="false">Trousers median</button>
+    <button type="button" data-sort="name" aria-pressed="false">Country name</button>
   </div>
-  <figcaption><strong>Figure 2.</strong> Median unit value for T-shirts and trousers, by country. Each line joins one country's two medians. Source: <code>output/tables/q09a_unit_value_by_country_and_garment.csv</code>.</figcaption>
+  <div class="chart" id="chart-garment" role="group" aria-labelledby="fig-gap-title">
+    <noscript><p class="ph-note">This figure needs JavaScript.</p></noscript>
+  </div>
+  <p class="chart-hint">Point at a row, tap it, or focus the chart and use the up and down arrow keys to read a country. The dashed line, shown when the countries are sorted by the gap, separates the countries where trousers have the higher median (above) from those where T-shirts do.</p>
+  <figcaption><strong>Figure 2.</strong> Median unit value for T-shirts and trousers, by country. Each line joins one country's two medians. Source: <code>output/tables/q09a_unit_value_by_country_and_garment.csv</code>. Rows shown: <span id="fig-gap-rows">…</span> (U.S. Census Bureau monthly imports by HS code, <span class="n" data-n="hsTshirts">610910</span> and <span class="n" data-n="hsTrousers">620342</span>, <span class="n" data-n="firstMonth">January 2018</span> to <span class="n" data-n="lastMonth">September 2026</span>).</figcaption>
 </figure>
 
 <h3 id="q-supporting">4.3 Which supporting measures move with unit value?</h3>
 <p><a href="#fig-freight">Figure 3</a> plots unit value per kg against freight per kg. They move together (correlation <span class="n" data-n="rFreight">0.683</span>, <span class="n" data-n="nRows">16,656</span> rows), while unit value barely moves with total weight (<span class="n" data-n="rWeight">-0.022</span>, <span class="n" data-n="nRows">16,656</span> rows) or duty rate (<span class="n" data-n="rDuty">0.003</span>, <span class="n" data-n="nDutyPairs">15,638</span> rows). The link to freight is not the same in both garments: the correlation is <span class="n" data-n="rFreightTshirts">0.261</span> for T-shirts (<span class="n" data-n="rFreightRowsTshirts">8,690</span> rows) and <span class="n" data-n="rFreightTrousers">0.887</span> for trousers (<span class="n" data-n="rFreightRowsTrousers">7,966</span> rows). Because unit value and freight per kg are both divided by the same shipping weight, part of their correlation is built in.</p>
 <figure class="fig" id="fig-freight" data-view="fig05_freight_vs_unit_value">
-  <div class="placeholder" role="img" aria-label="Placeholder for Figure 3, unit value against freight per kg">
-    <p class="ph-title">Figure 3 goes here</p>
-    <p><span class="tag plain">Static</span></p>
-    <p class="ph-info">Scatter plot of unit value per kg against freight per kg, both on log scales, one dot per sampled row, colored by garment. The correlations will be printed in the figure.</p>
-    <p class="ph-note">Data in this file: <span class="ph-count">…</span> sampled rows.</p>
+  <p class="fig-title" id="fig-freight-title">Unit value and freight per kg move together (correlation <span class="n" data-n="rFreight">0.683</span>, <span class="n" data-n="nRows">16,656</span> rows), while unit value barely moves with total weight (<span class="n" data-n="rWeight">-0.022</span>, <span class="n" data-n="nRows">16,656</span> rows) or duty rate (<span class="n" data-n="rDuty">0.003</span>, <span class="n" data-n="nDutyPairs">15,638</span> rows).</p>
+  <ul class="legend" aria-hidden="true">
+    <li><svg width="16" height="12"><circle cx="8" cy="6" r="4" fill="var(--color-garment-t-shirts)"/></svg><span>T-shirts (HS <span class="n" data-n="hsTshirts">610910</span>)</span></li>
+    <li><svg width="16" height="12"><circle cx="8" cy="6" r="4" fill="var(--color-garment-trousers)"/></svg><span>Trousers (HS <span class="n" data-n="hsTrousers">620342</span>)</span></li>
+  </ul>
+  <div class="chart" id="chart-freight" role="group" aria-labelledby="fig-freight-title">
+    <noscript><p class="ph-note">This figure needs JavaScript.</p></noscript>
   </div>
-  <figcaption><strong>Figure 3.</strong> Unit value per kg against freight per kg, both on log scales. A random sample of the rows is drawn; the correlations in the text use all rows. Source: <code>output/tables/q05a_correlation_with_unit_value.csv</code>.</figcaption>
+  <figcaption><strong>Figure 3.</strong> Unit value per kg against freight per kg, both on log scales. A random sample of the rows is drawn; the correlations in the text use all rows. Source: <code>output/tables/q05a_correlation_with_unit_value.csv</code>. Rows shown: <span id="fig-freight-rows">…</span> of the <span id="fig-freight-rows-all">…</span> rows with freight per kg above 0 (U.S. Census Bureau monthly imports by HS code, <span class="n" data-n="hsTshirts">610910</span> and <span class="n" data-n="hsTrousers">620342</span>, <span class="n" data-n="firstMonth">January 2018</span> to <span class="n" data-n="lastMonth">September 2026</span>).</figcaption>
 </figure>
 
 <h3 id="q-time">4.4 How has unit value changed over time and by country?</h3>
 <p>The monthly median over both garments was <span class="n" data-n="monthMedianFirst">42.14</span> in <span class="n" data-n="firstMonth">January 2018</span> (<span class="n" data-n="monthRowsFirst">153</span> rows) and <span class="n" data-n="monthMedianLast">52.15</span> in <span class="n" data-n="lastMonth">September 2026</span> (<span class="n" data-n="monthRowsLast">177</span> rows). <a href="#fig-bytime">Figure 4</a> shows the yearly median for the <span class="n" data-n="nPanel">12</span> countries that have every month and the highest total import value. Mexico's rises from <span class="n" data-n="mexicoStart">72.8</span> in <span class="n" data-n="yearStart">2018</span> to <span class="n" data-n="mexicoEnd">235.5</span> in <span class="n" data-n="yearEnd">2025</span>, Honduras's from <span class="n" data-n="hondurasStart">9.9</span> to <span class="n" data-n="hondurasEnd">15.0</span> and Nicaragua's from <span class="n" data-n="nicaraguaStart">9.6</span> to <span class="n" data-n="nicaraguaEnd">13.2</span>. China's falls from <span class="n" data-n="chinaStart">10.5</span> to <span class="n" data-n="chinaEnd">6.6</span> and India's from <span class="n" data-n="indiaStart">13.6</span> to <span class="n" data-n="indiaEnd">11.4</span>. Every point rests on <span class="n" data-n="rowsPerPanelYear">24</span> rows or fewer, fewer than the <span class="n" data-n="minRows">30</span> used elsewhere; <span class="n" data-n="yearPartial">2026</span> is a partial year.</p>
 <figure class="fig" id="fig-bytime" data-view="fig08_panel_by_year">
-  <div class="placeholder" role="img" aria-label="Placeholder for Figure 4, yearly median unit value for the twelve panel countries">
-    <p class="ph-title">Figure 4 goes here</p>
-    <p><span class="tag plain">Static</span></p>
-    <p class="ph-info">Twelve small panels, one line per panel country, with the yearly median unit value on the same vertical scale in every panel. The partial last year will be an open circle.</p>
-    <p class="ph-note">Data in this file: <span class="ph-count">…</span> records.</p>
+  <p class="fig-title" id="fig-bytime-title">Mexico's yearly median rose from <span class="n" data-n="mexicoStart">72.8</span> in <span class="n" data-n="yearStart">2018</span> to <span class="n" data-n="mexicoEnd">235.5</span> in <span class="n" data-n="yearEnd">2025</span>, while China's fell from <span class="n" data-n="chinaStart">10.5</span> to <span class="n" data-n="chinaEnd">6.6</span>.</p>
+  <div class="chart" id="chart-bytime" role="group" aria-labelledby="fig-bytime-title">
+    <noscript><p class="ph-note">This figure needs JavaScript.</p></noscript>
   </div>
-  <figcaption><strong>Figure 4.</strong> Median unit value by calendar year for the <span class="n" data-n="nPanel">12</span> panel countries (same vertical scale in every panel). Open circles mark the partial last year. Source: <code>output/tables/q08_unit_value_by_country_and_year.csv</code>.</figcaption>
+  <figcaption><strong>Figure 4.</strong> Median unit value by calendar year for the <span class="n" data-n="nPanel">12</span> panel countries (same vertical scale in every panel). Open circles mark the partial last year. Source: <code>output/tables/q08_unit_value_by_country_and_year.csv</code>. Rows shown: <span id="fig-bytime-rows">…</span>; each point is the median of <span class="n" data-n="rowsPerPanelYear">24</span> rows or fewer, fewer than the <span class="n" data-n="minRows">30</span> used elsewhere (U.S. Census Bureau monthly imports by HS code, <span class="n" data-n="hsTshirts">610910</span> and <span class="n" data-n="hsTrousers">620342</span>, <span class="n" data-n="firstMonth">January 2018</span> to <span class="n" data-n="lastMonth">September 2026</span>).</figcaption>
 </figure>
 <p>The latest <span class="n" data-n="windowMonths">12</span> months cannot be ranked by country. Each of the <span class="n" data-n="nCountriesWindow">141</span> countries has at most <span class="n" data-n="maxRowsWindow">24</span> rows in the window, and all <span class="n" data-n="nFlaggedWindow">141</span> are on fewer than <span class="n" data-n="minRows">30</span> rows, so no figure is drawn.</p>
 
@@ -315,25 +366,29 @@ table.data td.num { white-space: nowrap; }
 <h3 id="q-flagged">4.6 Do unusual values move the results?</h3>
 <p>In all, <span class="n" data-n="nEitherFlag">1,364</span> rows (<span class="n" data-n="shareEitherFlag">8.2</span>%) carry at least one flag. <a href="#fig-flagged">Figure 5</a> repeats the country medians without them. The median changes in <span class="n" data-n="nMedianChanged">66</span> of the <span class="n" data-n="nMedianCountries">99</span> countries. Canada's falls from <span class="n" data-n="flagAllCanada">3,183.9</span> (<span class="n" data-n="flagRowsAllCanada">208</span> rows) to <span class="n" data-n="flagLeftCanada">84.9</span> (<span class="n" data-n="flagRowsLeftCanada">4</span> rows), and Mexico's from <span class="n" data-n="flagAllMexico">68.7</span> (<span class="n" data-n="flagRowsAllMexico">210</span> rows) to <span class="n" data-n="flagLeftMexico">55.0</span> (<span class="n" data-n="flagRowsLeftMexico">175</span> rows).</p>
 <figure class="fig" id="fig-flagged" data-view="fig11_flagged_rows_effect">
-  <div class="placeholder" role="img" aria-label="Placeholder for Figure 5, country medians with and without flagged rows">
-    <p class="ph-title">Figure 5 goes here</p>
-    <p><span class="tag">Interactive: hover and toggle</span></p>
-    <p class="ph-info">For each country, the median with all rows and with flagged rows left out. Pointing at a country will show both medians and the rows left out; a switch will show all countries or only the countries whose median changes.</p>
-    <p class="ph-note">Data in this file: <span class="ph-count">…</span> records.</p>
+  <p class="fig-title" id="fig-flagged-title">The median changes in <span class="n" data-n="nMedianChanged">66</span> of the <span class="n" data-n="nMedianCountries">99</span> countries. Canada's falls from <span class="n" data-n="flagAllCanada">3,183.9</span> (<span class="n" data-n="flagRowsAllCanada">208</span> rows) to <span class="n" data-n="flagLeftCanada">84.9</span> (<span class="n" data-n="flagRowsLeftCanada">4</span> rows).</p>
+  <ul class="legend" aria-hidden="true">
+    <li><svg width="16" height="12"><circle cx="8" cy="6" r="3.5" fill="var(--color-row-set-all-rows)"/></svg><span>All rows</span></li>
+    <li><svg width="16" height="12"><path d="M8 1.5 L12.5 6 L8 10.5 L3.5 6 Z" fill="var(--color-row-set-flagged-rows-left-out)"/></svg><span>Flagged rows left out</span></li>
+    <li><svg width="16" height="12"><path d="M8 1.5 L12.5 6 L8 10.5 L3.5 6 Z" fill="#fff" stroke="var(--color-row-set-flagged-rows-left-out)" stroke-width="1.6"/></svg><span>Flagged rows left out, fewer than <span class="n" data-n="minRows">30</span> rows left</span></li>
+  </ul>
+  <label class="toggle"><input type="checkbox" id="flag-changed-only"> Show only the countries whose median changes (<span class="n" data-n="nMedianChanged">66</span>)</label>
+  <div class="chart" id="chart-flagged" role="group" aria-labelledby="fig-flagged-title">
+    <noscript><p class="ph-note">This figure needs JavaScript.</p></noscript>
   </div>
-  <figcaption><strong>Figure 5.</strong> Country medians with all rows and with flagged rows left out. Open green dots mark countries with fewer than <span class="n" data-n="minRows">30</span> rows left. Source: <code>output/tables/q11b_country_medians_with_and_without_flagged.csv</code>.</figcaption>
+  <p class="chart-hint">Point at a row, tap it, or focus the chart and use the up and down arrow keys to read a country.</p>
+  <figcaption><strong>Figure 5.</strong> Country medians with all rows and with flagged rows left out. Open green dots mark countries with fewer than <span class="n" data-n="minRows">30</span> rows left. Source: <code>output/tables/q11b_country_medians_with_and_without_flagged.csv</code>. Rows shown: <span id="fig-flagged-rows">…</span>; <span id="fig-flagged-out">…</span> of them are left out when the flagged rows are removed. A flagged row has an extreme unit value or charges above the import value (U.S. Census Bureau monthly imports by HS code, <span class="n" data-n="hsTshirts">610910</span> and <span class="n" data-n="hsTrousers">620342</span>, <span class="n" data-n="firstMonth">January 2018</span> to <span class="n" data-n="lastMonth">September 2026</span>).</figcaption>
 </figure>
 
 <h3 id="q-matrix">4.7 Which numeric variables move together?</h3>
 <p><a href="#fig-heat">Figure 6</a> is the correlation matrix, and <a href="#tab-corr">Table 3</a> gives the two columns the models care about. Each pair uses the rows where both values exist, from <span class="n" data-n="nPairsMin">12,131</span> to <span class="n" data-n="nPairsMax">16,656</span> rows. Leaving out the columns built from unit value itself, the strongest link is with freight per kg (<span class="n" data-n="rFreightMatrix">0.683</span>), then with its own value a year earlier (<span class="n" data-n="rLag">0.235</span>). For the yes/no outcome, the largest correlation in absolute value is <span class="n" data-n="riseMaxAbs">0.17</span>, with <span class="n" data-n="riseTopVar"><code>extreme_unit_value</code></span>. Several columns are built from the same weight, so some correlations are built in.</p>
 <figure class="fig" id="fig-heat" data-view="fig12_correlation_heat_map">
-  <div class="placeholder" role="img" aria-label="Placeholder for Figure 6, correlation matrix">
-    <p class="ph-title">Figure 6 goes here</p>
-    <p><span class="tag">Interactive: hover</span></p>
-    <p class="ph-info">Heat map of the correlations between the numeric columns (blue for negative, red for positive). Pointing at a cell will show the two variable names in plain words from the codebook, the correlation and the number of rows behind that pair.</p>
-    <p class="ph-note">Data in this file: <span class="ph-count">…</span> cells.</p>
+  <p class="fig-title" id="fig-heat-title">Leaving out the columns built from unit value itself, the strongest link is with freight per kg (<span class="n" data-n="rFreightMatrix">0.683</span>), then with its own value a year earlier (<span class="n" data-n="rLag">0.235</span>).</p>
+  <div class="chart" id="chart-heat" role="group" aria-labelledby="fig-heat-title">
+    <noscript><p class="ph-note">This figure needs JavaScript.</p></noscript>
   </div>
-  <figcaption><strong>Figure 6.</strong> Correlation matrix of the numeric columns. Source: <code>output/tables/q12c_correlation_matrix_all_numeric.csv</code>.</figcaption>
+  <p class="chart-hint">Blue is a negative correlation and red a positive one. Outlined cells are the two links named in the title. Point at a cell, tap it, or focus the chart and use the arrow keys to read a pair.</p>
+  <figcaption><strong>Figure 6.</strong> Correlation matrix of the numeric columns. Source: <code>output/tables/q12c_correlation_matrix_all_numeric.csv</code>. Each pair uses the rows where both values exist, from <span class="n" data-n="nPairsMin">12,131</span> to <span class="n" data-n="nPairsMax">16,656</span> rows (U.S. Census Bureau monthly imports by HS code, <span class="n" data-n="hsTshirts">610910</span> and <span class="n" data-n="hsTrousers">620342</span>, <span class="n" data-n="firstMonth">January 2018</span> to <span class="n" data-n="lastMonth">September 2026</span>).</figcaption>
 </figure>
 <figure class="table" id="tab-corr">
   <div class="table-wrap">
@@ -532,15 +587,38 @@ table.data td.num { white-space: nowrap; }
 <h2>6 Explorer: unit value by country</h2>
 <!-- NEW TEXT: this section is not in the static report. The wording is taken from documentation/interactive_plan.md. -->
 <p><strong>The question it answers.</strong> For the garment and the row set I choose, which countries have the lowest and highest unit value?</p>
-<p>There will be two controls. The first chooses the garment: all, T-shirts or trousers. The second chooses the rows: include all rows, or leave flagged rows out. The chart will show the median unit value of each country, with a bar from the 25th to the 75th percentile and the countries sorted by the median, as in <a href="#fig-country">Figure 1</a>. Below it, a small table will show the median of all selected rows and the number of rows behind it, the number of countries shown, and the five lowest and the five highest country medians, each with its rows. A country with fewer than <span class="n" data-n="minRows">30</span> rows under a choice is shown with a &ldquo;fewer than <span class="n" data-n="minRows">30</span> rows&rdquo; mark, not dropped. It starts with all garments and all rows, which matches <a href="#fig-country">Figure 1</a>.</p>
+<p class="explorer-instruction" id="explorer-instruction">Choose a garment and whether to include the flagged rows, and the chart and the table below show which supplier countries have the lowest and the highest unit value.</p>
 <figure class="fig explorer" id="explorer-box" data-view="explorer">
-  <div class="placeholder" role="img" aria-label="Placeholder for the explorer">
-    <p class="ph-title">The explorer goes here</p>
-    <p><span class="tag">Interactive: two controls</span></p>
-    <p class="ph-info">Control 1: garment (All, T-shirts, Trousers). Control 2: flagged rows (include all rows, leave flagged rows out). Both will change the country chart and the summary table.</p>
-    <p class="ph-note">Data in this file: <span class="ph-count">…</span> records.</p>
+  <div class="explorer-controls">
+    <fieldset>
+      <legend>Garment</legend>
+      <label><input type="radio" name="ex-garment" value="All" checked> All</label>
+      <label><input type="radio" name="ex-garment" value="T-shirts"> T-shirts</label>
+      <label><input type="radio" name="ex-garment" value="Trousers"> Trousers</label>
+    </fieldset>
+    <fieldset>
+      <legend>Flagged rows</legend>
+      <label><input type="radio" name="ex-rows" value="All rows" checked> Include all rows</label>
+      <label><input type="radio" name="ex-rows" value="Flagged rows left out"> Leave flagged rows out</label>
+    </fieldset>
   </div>
-  <figcaption><strong>Explorer.</strong> Median unit value by country for a chosen garment and row set. Flagged rows are rows with an extreme unit value or with charges above the import value. Source: the processed data, summarized by <code>scripts/19_interactive_data.R</code>.</figcaption>
+  <p class="fig-title" id="explorer-heading" role="status" aria-live="polite"></p>
+  <p class="explorer-empty" id="explorer-empty" role="status" hidden>No rows match this choice. Choose another garment or row set.</p>
+  <div id="explorer-body">
+    <ul class="legend" aria-hidden="true">
+      <li><svg width="30" height="12"><line x1="2" y1="6" x2="28" y2="6" stroke="var(--color-country-other)" stroke-width="2"/><circle cx="15" cy="6" r="3.5" fill="var(--color-country-other)"/></svg><span>Other country: dot = median, bar = 25th to 75th percentile</span></li>
+      <li><svg width="30" height="12"><line x1="2" y1="6" x2="28" y2="6" stroke="var(--color-country-panel)" stroke-width="2.2"/><circle cx="15" cy="6" r="4" fill="var(--color-country-panel)"/></svg><span>One of the <span class="n" data-n="nPanel">12</span> panel countries</span></li>
+      <li><svg width="30" height="12"><line x1="2" y1="6" x2="28" y2="6" stroke="var(--axis)" stroke-width="1.6"/><circle cx="15" cy="6" r="3.5" fill="#fff" stroke="var(--axis)" stroke-width="1.5"/></svg><span>Open dot: fewer than <span class="n" data-n="minRows">30</span> rows</span></li>
+    </ul>
+    <div class="chart" id="chart-explorer" role="group" aria-labelledby="explorer-heading">
+      <noscript><p class="ph-note">This explorer needs JavaScript.</p></noscript>
+    </div>
+    <p class="chart-hint">Point at a row, tap it, or focus the chart and use the up and down arrow keys to read a country.</p>
+    <div class="table-wrap">
+      <table class="data" id="explorer-table"><caption class="sr-only">Summary for the chosen garment and row set</caption></table>
+    </div>
+  </div>
+  <figcaption><strong>Explorer.</strong> Median unit value by country for a chosen garment and row set. Bars show the 25th to the 75th percentile and the countries are sorted by the median; the colors are those of <a href="#fig-country">Figure 1</a>, which is what the explorer shows when it starts with all garments and all rows. A country with fewer than <span class="n" data-n="minRows">30</span> rows under a choice is kept and marked with an open dot. Flagged rows are rows with an extreme unit value or with charges above the import value. Source: the processed data, summarized by <code>scripts/19_interactive_data.R</code> (<span id="explorer-records">…</span> records). U.S. Census Bureau monthly imports by HS code, <span class="n" data-n="hsTshirts">610910</span> and <span class="n" data-n="hsTrousers">620342</span>, <span class="n" data-n="firstMonth">January 2018</span> to <span class="n" data-n="lastMonth">September 2026</span>.</figcaption>
 </figure>
 </section>
 
@@ -649,6 +727,743 @@ table.data td.num { white-space: nowrap; }
   });
   status.textContent = "Data in this file: " + views + " data sets, " + total.toLocaleString("en-US") +
     " records, summarized from " + data.about.rows_in_source.toLocaleString("en-US") + " rows. Nothing is loaded from the web.";
+})();
+</script>
+
+<script>
+/* Figure 1: median unit value by supplier country (hand-written; reads only the data block of this page) */
+(function () {
+  "use strict";
+  var box = document.getElementById("chart-country");
+  var rowsSpan = document.getElementById("fig-country-rows");
+  var data;
+  try { data = JSON.parse(document.getElementById("page-data").textContent); } catch (e) { box.textContent = "The data in this file could not be read."; return; }
+  var NS = (function () { var d = document.createElement("div"); d.innerHTML = "<svg></svg>"; return d.firstChild.namespaceURI; })();   // the browser's own SVG namespace
+  var recs = data.fig04_country_dots.slice().sort(function (a, b) { return a.rank_highest_first - b.rank_highest_first; });
+  var n = recs.length;
+  var total = recs.reduce(function (s, r) { return s + r.rows; }, 0);
+  rowsSpan.textContent = total.toLocaleString("en-US");
+  var uvLabel = data.about.labels.unit_value_kg.replace(/\s*\(currency not documented\)/, "");
+
+  function el(name, attrs, parent, text) {
+    var e = document.createElementNS(NS, name);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (text !== undefined) e.textContent = text;
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function num(v) {
+    var a = Math.abs(v);
+    var d = a >= 100 ? 0 : (a >= 10 ? 1 : 2);
+    return v.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
+  }
+  // which countries get a name: the panel countries, the 5 lowest and the 5 highest medians
+  var named = {};
+  recs.forEach(function (r, i) { if (r.panel_country || i < 5 || i >= n - 5) named[i] = true; });
+
+  function spread(ys, gap, lo, hi) {
+    var idx = ys.map(function (_, i) { return i; }).sort(function (a, b) { return ys[a] - ys[b]; });
+    var out = ys.slice();
+    for (var k = 0; k < idx.length; k++) {
+      var i = idx[k];
+      out[i] = Math.max(ys[i], k ? out[idx[k - 1]] + gap : lo);
+    }
+    for (k = idx.length - 1; k >= 0; k--) {
+      i = idx[k];
+      var maxv = k < idx.length - 1 ? out[idx[k + 1]] - gap : hi;
+      out[i] = Math.min(out[i], maxv);
+    }
+    return out;
+  }
+
+  var tip, svg, sel = -1, dots = [], bars = [], geom = {};
+
+  function draw() {
+    box.innerHTML = "";
+    var W = Math.max(300, Math.floor(box.clientWidth));
+    var small = W < 520;
+    var fs = small ? 10.5 : 11.5;
+    var m = { l: small ? 30 : 36, r: 24, t: 6, b: small ? 58 : 54 };
+    var H = small ? 660 : 700;
+    var pw = W - m.l - m.r, ph = H - m.t - m.b;
+    var step = ph / n;
+    var lo = Math.min.apply(null, recs.map(function (r) { return r.q25; })) * 0.8;
+    var hi = Math.max.apply(null, recs.map(function (r) { return r.q75; })) * 1.3;
+    var L0 = Math.log10(lo), L1 = Math.log10(hi);
+    function X(v) { return m.l + (Math.log10(v) - L0) / (L1 - L0) * pw; }
+    function Y(i) { return m.t + (i + 0.5) * step; }     // i = 0 is the highest median, at the top
+    geom = { X: X, Y: Y, step: step, m: m, W: W, H: H };
+
+    svg = el("svg", { viewBox: "0 0 " + W + " " + H, role: "img", tabindex: "0", "font-size": fs,
+      "aria-label": "Dot plot of the median unit value of each of " + n + " supplier countries, with bars from the 25th to the 75th percentile. Use the up and down arrow keys to read one country at a time." }, box);
+    el("title", {}, svg, "Median unit value by supplier country");
+    var ticks = [1, 3, 10, 30, 100, 300, 1000, 3000, 10000].filter(function (v) { return v >= lo && v <= hi; });
+    ticks.forEach(function (v) {
+      el("line", { class: "grid", x1: X(v), x2: X(v), y1: m.t, y2: m.t + ph }, svg);
+      el("text", { class: "tick-label", x: X(v), y: m.t + ph + fs + 5, "text-anchor": "middle" }, svg, v.toLocaleString("en-US"));
+    });
+    el("line", { class: "axis-line", x1: m.l, x2: m.l + pw, y1: m.t + ph, y2: m.t + ph }, svg);
+    el("line", { class: "axis-line", x1: m.l, x2: m.l, y1: m.t, y2: m.t + ph }, svg);
+    var xt = el("text", { class: "axis-title", x: m.l + pw / 2, "text-anchor": "middle", y: m.t + ph + fs * 2 + 14 }, svg);
+    el("tspan", { x: m.l + pw / 2 }, xt, uvLabel);
+    el("tspan", { x: m.l + pw / 2, dy: fs + 3 }, xt, "(currency not documented), log scale");
+    el("text", { class: "axis-title", transform: "translate(" + (fs + 2) + "," + (m.t + ph / 2) + ") rotate(-90)", "text-anchor": "middle" }, svg,
+       "Supplier country, from highest to lowest median (" + n + " countries)");
+
+    // bars and dots: other countries first so the panel countries are drawn on top
+    var order = recs.map(function (_, i) { return i; }).sort(function (a, b) {
+      return (recs[a].panel_country - recs[b].panel_country) || (b - a);
+    });
+    dots = []; bars = [];
+    order.forEach(function (i) {
+      var r = recs[i], col = r.panel_country ? "var(--color-country-panel)" : "var(--color-country-other)";
+      bars[i] = el("line", { x1: X(r.q25), x2: X(r.q75), y1: Y(i), y2: Y(i), stroke: col, "stroke-width": r.panel_country ? 2.2 : 1.6 }, svg);
+      dots[i] = el("circle", { cx: X(r.median), cy: Y(i), r: r.panel_country ? 3.6 : 2.9, fill: col }, svg);
+    });
+
+    // names: the lower half on the right, the upper half on the left, spread so they do not overlap
+    var cw = fs * 0.58, gap = fs + 4;
+    ["right", "left"].forEach(function (side) {
+      var idx = Object.keys(named).map(Number).filter(function (i) { return (i >= n / 2) === (side === "right"); });
+      if (!idx.length) return;
+      var ys = spread(idx.map(Y), gap, m.t + gap / 2, m.t + ph - gap / 2);
+      var maxw = Math.max.apply(null, idx.map(function (i) { return recs[i].country.length; })) * cw;
+      var xc = side === "right" ? m.l + pw - maxw - 6 : m.l + 8 + maxw * 0.0 + 0;
+      if (side === "left") xc = m.l + maxw + 14;
+      idx.forEach(function (i, k) {
+        var r = recs[i], bold = r.panel_country || r.country === recs[0].country || r.country === recs[n - 1].country;
+        el("line", { x1: X(r.median), y1: Y(i), x2: xc, y2: ys[k], stroke: r.panel_country ? "var(--color-country-panel)" : "var(--color-country-other)", "stroke-width": 0.7 }, svg);
+        el("text", { class: "name-label", x: xc + (side === "right" ? 3 : -3), y: ys[k] + fs * 0.35, "text-anchor": side === "right" ? "start" : "end",
+                     "font-weight": bold ? 700 : 400 }, svg, r.country);
+      });
+    });
+
+    tip = document.createElement("div"); tip.className = "tip"; tip.hidden = true; tip.setAttribute("aria-hidden", "true");
+    box.appendChild(tip);
+    if (sel >= 0) select(sel, false);
+
+    svg.addEventListener("pointermove", function (e) { select(rowAt(e), true); });
+    svg.addEventListener("pointerdown", function (e) { select(rowAt(e), true); });
+    svg.addEventListener("pointerleave", function (e) { if (e.pointerType === "mouse") select(-1); });
+    svg.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowDown") { select(sel < 0 ? 0 : Math.min(n - 1, sel + 1), true); e.preventDefault(); }
+      else if (e.key === "ArrowUp") { select(sel < 0 ? 0 : Math.max(0, sel - 1), true); e.preventDefault(); }
+      else if (e.key === "Escape") { select(-1); }
+    });
+  }
+
+  function rowAt(e) {
+    var rect = svg.getBoundingClientRect();
+    var y = (e.clientY - rect.top) * (geom.H / rect.height);
+    var i = Math.floor((y - geom.m.t) / geom.step);
+    return Math.max(0, Math.min(n - 1, i));
+  }
+
+  function select(i, show) {
+    if (sel >= 0 && dots[sel]) {
+      var p = recs[sel].panel_country;
+      dots[sel].setAttribute("r", p ? 3.6 : 2.9); dots[sel].removeAttribute("stroke");
+      bars[sel].setAttribute("stroke-width", p ? 2.2 : 1.6);
+    }
+    sel = i;
+    if (i < 0) { tip.hidden = true; return; }
+    var r = recs[i];
+    dots[i].setAttribute("r", 6); dots[i].setAttribute("stroke", "var(--text)"); dots[i].setAttribute("stroke-width", 1.5);
+    bars[i].setAttribute("stroke-width", 3);
+    dots[i].parentNode.appendChild(bars[i]); dots[i].parentNode.appendChild(dots[i]);
+    var ord = ["th", "st", "nd", "rd"];
+    tip.innerHTML = "";
+    var b = document.createElement("b"); b.textContent = r.country; tip.appendChild(b);
+    [["Rank by median", r.rank_highest_first + " of " + n + " (1 = highest)"],
+     ["Median " + uvLabel.charAt(0).toLowerCase() + uvLabel.slice(1), num(r.median) + " (currency not documented)"],
+     ["Middle half (25th to 75th percentile)", num(r.q25) + " to " + num(r.q75)],
+     ["Rows", r.rows.toLocaleString("en-US")]].forEach(function (p) {
+      var d = document.createElement("div"); d.textContent = p[0] + ": " + p[1]; tip.appendChild(d);
+    });
+    if (r.panel_country) { var d2 = document.createElement("div"); d2.textContent = "One of the " + data.about.panel_countries.length + " panel countries"; tip.appendChild(d2); }
+    tip.hidden = false;
+    var sx = box.clientWidth / geom.W, px = geom.X(r.median) * sx, py = geom.Y(i) * sx;
+    var tw = tip.offsetWidth, th = tip.offsetHeight;
+    var left = px + 14; if (left + tw > box.clientWidth) left = px - tw - 14; if (left < 0) left = 0;
+    var top = py - th / 2; top = Math.max(0, Math.min(box.clientHeight - th, top));
+    tip.style.left = left + "px"; tip.style.top = top + "px";
+  }
+
+  draw();
+  var lastW = box.clientWidth, timer;
+  window.addEventListener("resize", function () {
+    clearTimeout(timer);
+    timer = setTimeout(function () { if (box.clientWidth !== lastW) { lastW = box.clientWidth; draw(); } }, 120);
+  });
+})();
+</script>
+
+<script>
+/* Figures 2 to 6 (hand-written; they read only the data block of this page) */
+(function () {
+  "use strict";
+  var data;
+  try { data = JSON.parse(document.getElementById("page-data").textContent); } catch (e) { return; }
+  var NS = (function () { var d = document.createElement("div"); d.innerHTML = "<svg></svg>"; return d.firstChild.namespaceURI; })();
+  var rootStyle = getComputedStyle(document.documentElement);
+  function cv(name) { return rootStyle.getPropertyValue(name).trim(); }
+  function slug(s) { return String(s).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, ""); }
+  function el(name, attrs, parent, text) {
+    var e = document.createElementNS(NS, name);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (text !== undefined) e.textContent = text;
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function num(v) {
+    var a = Math.abs(v), d = a >= 100 ? 0 : (a >= 10 ? 1 : 2);
+    return v.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
+  }
+  function int(v) { return v.toLocaleString("en-US"); }
+  function sum(a, f) { return a.reduce(function (s, x) { return s + f(x); }, 0); }
+  function logTicks(lo, hi) {
+    var out = [];
+    for (var e = Math.floor(Math.log10(lo)); e <= Math.ceil(Math.log10(hi)); e++)
+      [1, 3].forEach(function (m) { var v = Number((m * Math.pow(10, e)).toPrecision(6)); if (v >= lo && v <= hi) out.push(v); });
+    return out;
+  }
+  function tickText(v) { return v >= 1 ? int(v) : String(v); }
+  var uvLabel = data.about.labels.unit_value_kg.replace(/\s*\(currency not documented\)/, "");
+  var uvLabelLower = uvLabel.charAt(0).toLowerCase() + uvLabel.slice(1);
+  var panelColor = {};
+  data.about.panel_countries.forEach(function (c) { panelColor[c] = "var(--color-country-" + slug(c) + ")"; });
+
+  function spread(ys, gap, lo, hi) {
+    var idx = ys.map(function (_, i) { return i; }).sort(function (a, b) { return ys[a] - ys[b]; });
+    var out = ys.slice(), k, i;
+    for (k = 0; k < idx.length; k++) { i = idx[k]; out[i] = Math.max(ys[i], k ? out[idx[k - 1]] + gap : lo); }
+    for (k = idx.length - 1; k >= 0; k--) { i = idx[k]; out[i] = Math.min(out[i], k < idx.length - 1 ? out[idx[k + 1]] - gap : hi); }
+    return out;
+  }
+  function trunc(s, maxc) { return s.length > maxc ? s.slice(0, Math.max(1, maxc - 1)) + "\u2026" : s; }
+
+  // ---- shared drawing of a chart: svg, log x axis, titles, tooltip, selection by row -------------------------------
+  var figs = [];
+  function Chart(id, label) {
+    this.box = document.getElementById(id); this.label = label; this.sel = -1; this.tip = null; this.svg = null;
+  }
+  Chart.prototype.begin = function (W, H, fs) {
+    this.box.innerHTML = "";
+    this.W = W; this.H = H;
+    this.svg = el("svg", { viewBox: "0 0 " + W + " " + H, role: "img", "font-size": fs, "aria-label": this.label }, this.box);
+    this.tip = document.createElement("div"); this.tip.className = "tip"; this.tip.hidden = true; this.tip.setAttribute("aria-hidden", "true");
+    this.box.appendChild(this.tip);
+    return this.svg;
+  };
+  Chart.prototype.showTip = function (px, py, lines) {   // px, py in svg units
+    var tip = this.tip; tip.innerHTML = "";
+    lines.forEach(function (l, i) {
+      var d = document.createElement(i === 0 ? "b" : "div"); d.textContent = l; tip.appendChild(d);
+    });
+    tip.hidden = false;
+    var s = this.box.clientWidth / this.W, x = px * s, y = py * s, tw = tip.offsetWidth, th = tip.offsetHeight;
+    var left = x + 14; if (left + tw > this.box.clientWidth) left = x - tw - 14; if (left < 0) left = 0;
+    var top = Math.max(0, Math.min(this.box.clientHeight - th, y - th / 2));
+    tip.style.left = left + "px"; tip.style.top = top + "px";
+  };
+  Chart.prototype.hideTip = function () { if (this.tip) this.tip.hidden = true; };
+  Chart.prototype.logAxes = function (m, pw, ph, lo, hi, X, xlines, ylabel, fs) {
+    var svg = this.svg;
+    var xt0 = logTicks(lo, hi);
+    if (pw < 340 && xt0.length > 9) xt0 = xt0.filter(function (v) { return Math.abs(Math.log10(v) - Math.round(Math.log10(v))) < 1e-9; });
+    xt0.forEach(function (v) {
+      el("line", { class: "grid", x1: X(v), x2: X(v), y1: m.t, y2: m.t + ph }, svg);
+      el("text", { class: "tick-label", x: X(v), y: m.t + ph + fs + 5, "text-anchor": "middle" }, svg, tickText(v));
+    });
+    el("line", { class: "axis-line", x1: m.l, x2: m.l + pw, y1: m.t + ph, y2: m.t + ph }, svg);
+    el("line", { class: "axis-line", x1: m.l, x2: m.l, y1: m.t, y2: m.t + ph }, svg);
+    var xt = el("text", { class: "axis-title", x: m.l + pw / 2, "text-anchor": "middle", y: m.t + ph + fs * 2 + 14 }, svg);
+    xlines.forEach(function (s, i) { el("tspan", { x: m.l + pw / 2, dy: i ? fs + 3 : 0 }, xt, s); });
+    if (ylabel) el("text", { class: "axis-title", transform: "translate(" + (fs + 2) + "," + (m.t + ph / 2) + ") rotate(-90)", "text-anchor": "middle" }, svg, ylabel);
+  };
+  // pointer, touch and keyboard selection of one row (or cell) of a chart
+  Chart.prototype.attach = function (pick, step, select, nItems) {
+    var self = this, svg = this.svg;
+    function at(e) { var r = svg.getBoundingClientRect(); return pick((e.clientX - r.left) * (self.W / r.width), (e.clientY - r.top) * (self.H / r.height)); }
+    svg.setAttribute("tabindex", "0");
+    svg.addEventListener("pointermove", function (e) { select(at(e)); });
+    svg.addEventListener("pointerdown", function (e) { select(at(e)); });
+    svg.addEventListener("pointerleave", function (e) { if (e.pointerType === "mouse") select(null); });
+    svg.addEventListener("keydown", function (e) {
+      var cur = self.sel, nxt = step(cur, e.key);
+      if (nxt === undefined) return;
+      e.preventDefault(); select(nxt);
+    });
+  };
+
+  // ---- Figure 2: garment gap -------------------------------------------------------------------------------------------
+  (function () {
+    var byC = {};
+    data.fig09_garment_within_country.forEach(function (r) { (byC[r.country] = byC[r.country] || {})[r.garment === "T-shirts" ? "t" : "r"] = r; });
+    var recs = Object.keys(byC).map(function (c) { return { c: c, t: byC[c].t, r: byC[c].r, ratio: byC[c].r.median / byC[c].t.median }; })
+      .filter(function (o) { return !o.t.fewer_than_30_rows && !o.r.fewer_than_30_rows; });
+    var n = recs.length;
+    document.getElementById("fig-gap-rows").textContent = int(sum(recs, function (o) { return o.t.rows + o.r.rows; }));
+    var key = "gap", order = [];
+    var ch = new Chart("chart-garment", "Dot plot of the median unit value for T-shirts and for trousers in each of " + n + " countries, one row per country. Use the up and down arrow keys to read one country at a time.");
+    function sorted() {
+      var a = recs.slice();
+      if (key === "gap") a.sort(function (x, y) { return y.ratio - x.ratio; });
+      else if (key === "ts") a.sort(function (x, y) { return y.t.median - x.t.median; });
+      else if (key === "tr") a.sort(function (x, y) { return y.r.median - x.r.median; });
+      else a.sort(function (x, y) { return x.c < y.c ? -1 : 1; });
+      return a;
+    }
+    var geom, band;
+    function draw() {
+      order = sorted();
+      var W = Math.max(300, Math.floor(ch.box.clientWidth)), small = W < 520, fs = small ? 10.5 : 11.5;
+      var m = { l: small ? 30 : 36, r: 24, t: 6, b: small ? 58 : 54 }, H = small ? 680 : 720;
+      var pw = W - m.l - m.r, ph = H - m.t - m.b, st = ph / n;
+      var all = []; recs.forEach(function (o) { all.push(o.t.median, o.r.median); });
+      var lo = Math.min.apply(null, all) * 0.8, hi = Math.max.apply(null, all) * 1.3, L0 = Math.log10(lo), L1 = Math.log10(hi);
+      function X(v) { return m.l + (Math.log10(v) - L0) / (L1 - L0) * pw; }
+      function Y(i) { return m.t + (i + 0.5) * st; }
+      geom = { Y: Y, X: X, st: st, m: m };
+      var svg = ch.begin(W, H, fs);
+      band = el("rect", { x: m.l, width: pw, height: st, fill: "var(--grid)", opacity: 0.8, visibility: "hidden" }, svg);
+      ch.logAxes(m, pw, ph, lo, hi, X, [uvLabel, "(currency not documented), log scale"],
+        "Supplier country (" + n + " countries), sorted by " + ({ gap: "the gap between the garments", ts: "the T-shirt median", tr: "the trousers median", name: "country name" })[key], fs);
+      if (key === "gap") {
+        var k = order.filter(function (o) { return o.ratio > 1; }).length;
+        el("line", { x1: m.l, x2: m.l + pw, y1: m.t + k * st, y2: m.t + k * st, stroke: "var(--axis)", "stroke-width": 1, "stroke-dasharray": "5 4" }, svg);
+      }
+      order.forEach(function (o, i) {
+        el("line", { x1: X(o.t.median), x2: X(o.r.median), y1: Y(i), y2: Y(i), stroke: "var(--axis)", "stroke-width": 0.8, opacity: 0.6 }, svg);
+      });
+      order.forEach(function (o, i) {
+        el("circle", { cx: X(o.t.median), cy: Y(i), r: 3, fill: "var(--color-garment-t-shirts)" }, svg);
+        var x = X(o.r.median), y = Y(i), d = 3.8;
+        el("path", { d: "M" + x + " " + (y - d) + " L" + (x + d) + " " + y + " L" + x + " " + (y + d) + " L" + (x - d) + " " + y + " Z", fill: "var(--color-garment-trousers)" }, svg);
+      });
+      // names of the panel countries, in a column at the left, spread so they do not overlap
+      var idx = []; order.forEach(function (o, i) { if (panelColor[o.c]) idx.push(i); });
+      var gap = fs + 3, ys = spread(idx.map(Y), gap, m.t + gap / 2, m.t + ph - gap / 2);
+      var maxw = Math.max.apply(null, idx.map(function (i) { return order[i].c.length; })) * fs * 0.58, xc = m.l + maxw + 12;
+      idx.forEach(function (i, k) {
+        var o = order[i], x0 = Math.min(X(o.t.median), X(o.r.median)) - 5;
+        el("line", { x1: x0, y1: Y(i), x2: xc + 2, y2: ys[k], stroke: panelColor[o.c], "stroke-width": 0.7 }, svg);
+        el("text", { class: "name-label", x: xc, y: ys[k] + fs * 0.35, "text-anchor": "end", "font-weight": 700 }, svg, o.c);
+      });
+      ch.attach(function (x, y) { return Math.max(0, Math.min(n - 1, Math.floor((y - m.t) / st))); },
+        function (cur, k) { return k === "ArrowDown" ? Math.min(n - 1, cur < 0 ? 0 : cur + 1) : k === "ArrowUp" ? Math.max(0, cur < 0 ? 0 : cur - 1) : k === "Escape" ? null : undefined; }, select, n);
+      if (ch.sel >= 0) select(ch.sel);
+    }
+    function select(i) {
+      if (i === null || i === undefined || i < 0) { ch.sel = -1; band.setAttribute("visibility", "hidden"); ch.hideTip(); return; }
+      ch.sel = i; var o = order[i];
+      band.setAttribute("y", geom.m.t + i * geom.st); band.setAttribute("visibility", "visible");
+      var hi = o.ratio > 1 ? "Trousers" : "T-shirts", times = o.ratio > 1 ? o.ratio : 1 / o.ratio;
+      ch.showTip(Math.max(geom.X(o.t.median), geom.X(o.r.median)), geom.Y(i), [o.c,
+        "T-shirts: median " + num(o.t.median) + " (" + int(o.t.rows) + " rows)",
+        "Trousers: median " + num(o.r.median) + " (" + int(o.r.rows) + " rows)",
+        "Higher median: " + hi + ", " + times.toFixed(2) + " times the other",
+        uvLabel + ", currency not documented"]);
+    }
+    var buttons = document.querySelectorAll("#fig-gap .controls button");
+    Array.prototype.forEach.call(buttons, function (b) {
+      b.addEventListener("click", function () {
+        key = b.getAttribute("data-sort"); ch.sel = -1;
+        Array.prototype.forEach.call(buttons, function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+        draw();
+      });
+    });
+    figs.push({ ch: ch, draw: draw }); draw();
+  })();
+
+  // ---- Figure 3: freight against unit value ------------------------------------------------------------------------------
+  (function () {
+    var f = data.fig05_freight_vs_unit_value, P = f.points, n = P.unit_value_kg.length;
+    document.getElementById("fig-freight-rows").textContent = int(f.rows_shown);
+    document.getElementById("fig-freight-rows-all").textContent = int(f.rows_with_freight_above_0);
+    var ch = new Chart("chart-freight", "Scatter plot of unit value per kilogram against freight per kilogram, both on log scales, for " + int(n) + " sampled rows, colored by garment. The two move together.");
+    function draw() {
+      var W = Math.max(300, Math.floor(ch.box.clientWidth)), small = W < 520, fs = small ? 10.5 : 11.5;
+      var m = { l: small ? 66 : 74, r: 14, t: 8, b: small ? 56 : 52 }, H = small ? 400 : 440;
+      var pw = W - m.l - m.r, ph = H - m.t - m.b;
+      var xlo = Math.min.apply(null, P.freight_per_kg) * 0.8, xhi = Math.max.apply(null, P.freight_per_kg) * 1.3;
+      var ylo = Math.min.apply(null, P.unit_value_kg) * 0.8, yhi = Math.max.apply(null, P.unit_value_kg) * 1.3;
+      function X(v) { return m.l + (Math.log10(v) - Math.log10(xlo)) / (Math.log10(xhi) - Math.log10(xlo)) * pw; }
+      function Y(v) { return m.t + ph - (Math.log10(v) - Math.log10(ylo)) / (Math.log10(yhi) - Math.log10(ylo)) * ph; }
+      var svg = ch.begin(W, H, fs);
+      logTicks(ylo, yhi).forEach(function (v) {
+        el("line", { class: "grid", x1: m.l, x2: m.l + pw, y1: Y(v), y2: Y(v) }, svg);
+        el("text", { class: "tick-label", x: m.l - 5, y: Y(v) + fs * 0.35, "text-anchor": "end" }, svg, tickText(v));
+      });
+      ch.logAxes(m, pw, ph, xlo, xhi, X, ["Import charges per kilogram of shipping weight, log scale"], null, fs);
+      var yt = el("text", { class: "axis-title", transform: "translate(" + (fs + 2) + "," + (m.t + ph / 2) + ") rotate(-90)", "text-anchor": "middle" }, svg);
+      el("tspan", { x: 0 }, yt, uvLabel);
+      el("tspan", { x: 0, dy: fs + 3 }, yt, "(currency not documented), log scale");
+      var order = [];
+      for (var i = 0; i < n; i++) order.push(i);
+      ["T-shirts", "Trousers"].forEach(function (g) {
+        var col = g === "T-shirts" ? "var(--color-garment-t-shirts)" : "var(--color-garment-trousers)";
+        var gEl = el("g", { fill: col, "fill-opacity": 0.6 }, svg);
+        order.forEach(function (i) { if (P.garment[i] === g) el("circle", { cx: X(P.freight_per_kg[i]).toFixed(1), cy: Y(P.unit_value_kg[i]).toFixed(1), r: small ? 1.7 : 2 }, gEl); });
+      });
+    }
+    figs.push({ ch: ch, draw: draw }); draw();
+  })();
+
+  // ---- Figure 4: yearly medians of the panel countries --------------------------------------------------------------
+  (function () {
+    var R = data.fig08_panel_by_year, countries = [];
+    R.forEach(function (r) { if (countries.indexOf(r.country) < 0) countries.push(r.country); });
+    countries.sort(function (a, b) { return R.filter(function (r) { return r.country === a; })[0].panel_order - R.filter(function (r) { return r.country === b; })[0].panel_order; });
+    document.getElementById("fig-bytime-rows").textContent = int(sum(R, function (r) { return r.rows; }));
+    var ch = new Chart("chart-bytime", "Twelve small panels, one for each panel country, showing the yearly median unit value on the same log scale. Hover or tap a point for its value.");
+    var years = R.map(function (r) { return r.year; }), y0 = Math.min.apply(null, years), y1 = Math.max.apply(null, years);
+    var lo = Math.min.apply(null, R.map(function (r) { return r.median; })) * 0.8, hi = Math.max.apply(null, R.map(function (r) { return r.median; })) * 1.25;
+    function draw() {
+      var W = Math.max(300, Math.floor(ch.box.clientWidth)), small = W < 520, fs = small ? 10 : 11;
+      var cols = small ? 2 : 3, rows = Math.ceil(countries.length / cols);
+      var m = { l: small ? 62 : 70, r: 10, t: 4, b: 44 }, pg = 12, titleH = fs + 8, axisH = fs + 8, panelH = small ? 96 : 100;
+      var pw = (W - m.l - m.r - pg * (cols - 1)) / cols;
+      var H = m.t + rows * (titleH + panelH + axisH + 8) + m.b;
+      var svg = ch.begin(W, H, fs);
+      var gridY = logTicks(lo, hi).filter(function (v) { return [10, 30, 100, 300].indexOf(v) >= 0; });
+      countries.forEach(function (c, k) {
+        var cx = k % cols, cy = Math.floor(k / cols);
+        var x0 = m.l + cx * (pw + pg), yt = m.t + cy * (titleH + panelH + axisH + 8) + titleH;
+        function X(v) { return x0 + (v - y0) / (y1 - y0) * pw; }
+        function Y(v) { return yt + panelH - (Math.log10(v) - Math.log10(lo)) / (Math.log10(hi) - Math.log10(lo)) * panelH; }
+        el("text", { class: "panel-title", x: x0, y: yt - 5 }, svg, c);
+        gridY.forEach(function (v) {
+          el("line", { class: "grid", x1: x0, x2: x0 + pw, y1: Y(v), y2: Y(v) }, svg);
+          if (cx === 0) el("text", { class: "tick-label", x: x0 - 4, y: Y(v) + fs * 0.35, "text-anchor": "end" }, svg, int(v));
+        });
+        el("line", { class: "axis-line", x1: x0, x2: x0 + pw, y1: yt + panelH, y2: yt + panelH }, svg);
+        [2018, 2022, 2026].filter(function (v) { return v >= y0 && v <= y1; }).forEach(function (v) {
+          el("text", { class: "tick-label", x: X(v), y: yt + panelH + fs + 3, "text-anchor": v === y0 ? "start" : (v === y1 ? "end" : "middle") }, svg, String(v));
+        });
+        var pts = R.filter(function (r) { return r.country === c; }).sort(function (a, b) { return a.year - b.year; }), col = panelColor[c];
+        el("polyline", { points: pts.map(function (p) { return X(p.year).toFixed(1) + "," + Y(p.median).toFixed(1); }).join(" "), fill: "none", stroke: col, "stroke-width": 1.6 }, svg);
+        pts.forEach(function (p) {
+          var dot = el("circle", { cx: X(p.year), cy: Y(p.median), r: 2.8, fill: p.partial_year ? "var(--bg)" : col, stroke: col, "stroke-width": 1.4 }, svg);
+          el("title", {}, dot, c + ", " + p.year + (p.partial_year ? " (partial year)" : "") + ": median " + num(p.median) + ", " + int(p.rows) + " rows");
+        });
+      });
+      var yl = el("text", { class: "axis-title", transform: "translate(" + (fs + 1) + "," + (H / 2) + ") rotate(-90)", "text-anchor": "middle" }, svg, uvLabel);
+      el("text", { class: "axis-title", transform: "translate(" + (fs * 2 + 4) + "," + (H / 2) + ") rotate(-90)", "text-anchor": "middle" }, svg, "(currency not documented), log scale");
+      yl.setAttribute("dy", 0);
+      el("text", { class: "axis-title", x: m.l + (W - m.l - m.r) / 2, y: H - 14, "text-anchor": "middle" }, svg, "Calendar year (" + y1 + " is a partial year)");
+    }
+    figs.push({ ch: ch, draw: draw }); draw();
+  })();
+
+  // ---- Figure 5: country medians with and without flagged rows ------------------------------------------------------
+  (function () {
+    var all = data.fig11_flagged_rows_effect.slice().sort(function (a, b) { return b.median_all - a.median_all; });
+    var changed = all.filter(function (r) { return Math.abs(r.difference) > 1e-9; });
+    document.getElementById("fig-flagged-rows").textContent = int(sum(all, function (r) { return r.rows_all; }));
+    document.getElementById("fig-flagged-out").textContent = int(sum(all, function (r) { return r.rows_left_out; }));
+    var chk = document.getElementById("flag-changed-only"), recs = all;
+    var ch = new Chart("chart-flagged", "Dot plot of the median unit value of each country with all rows and with flagged rows left out. Use the up and down arrow keys to read one country at a time.");
+    var geom, band;
+    var bigDrops = changed.slice().sort(function (a, b) { return a.difference - b.difference; }).slice(0, 4).map(function (r) { return r.country; });
+    var named = ["Canada", "Mexico", "China", "India", "Bangladesh"].concat(bigDrops);
+    function draw() {
+      recs = chk.checked ? changed : all; var n = recs.length;
+      var W = Math.max(300, Math.floor(ch.box.clientWidth)), small = W < 520, fs = small ? 10.5 : 11.5;
+      var m = { l: small ? 30 : 36, r: 24, t: 6, b: small ? 58 : 54 }, H = n > 80 ? (small ? 660 : 700) : (small ? 460 : 480);
+      var pw = W - m.l - m.r, ph = H - m.t - m.b, st = ph / n;
+      var vals = []; recs.forEach(function (r) { vals.push(r.median_all, r.median_without_flagged); });
+      var lo = Math.min.apply(null, vals) * 0.8, hi = Math.max.apply(null, vals) * 1.3, L0 = Math.log10(lo), L1 = Math.log10(hi);
+      function X(v) { return m.l + (Math.log10(v) - L0) / (L1 - L0) * pw; }
+      function Y(i) { return m.t + (i + 0.5) * st; }
+      geom = { X: X, Y: Y, st: st, m: m };
+      var svg = ch.begin(W, H, fs);
+      band = el("rect", { x: m.l, width: pw, height: st, fill: "var(--grid)", opacity: 0.8, visibility: "hidden" }, svg);
+      ch.logAxes(m, pw, ph, lo, hi, X, [uvLabel, "(currency not documented), log scale"], "Supplier country, from highest to lowest median with all rows (" + n + " countries)", fs);
+      recs.forEach(function (r, i) {
+        el("line", { x1: X(r.median_all), x2: X(r.median_without_flagged), y1: Y(i), y2: Y(i), stroke: "var(--axis)", "stroke-width": 0.8, opacity: 0.7 }, svg);
+      });
+      recs.forEach(function (r, i) {
+        el("circle", { cx: X(r.median_all), cy: Y(i), r: 2.8, fill: "var(--color-row-set-all-rows)" }, svg);
+        var x = X(r.median_without_flagged), y = Y(i), d = 3.6, g = "var(--color-row-set-flagged-rows-left-out)";
+        el("path", { d: "M" + x + " " + (y - d) + " L" + (x + d) + " " + y + " L" + x + " " + (y + d) + " L" + (x - d) + " " + y + " Z",
+          fill: r.fewer_than_30_rows ? "var(--bg)" : g, stroke: g, "stroke-width": r.fewer_than_30_rows ? 1.4 : 0.5 }, svg);
+      });
+      var gap = fs + 4, cw = fs * 0.58;
+      ["left", "right"].forEach(function (side) {
+        var idx = []; recs.forEach(function (r, i) { if (named.indexOf(r.country) >= 0 && ((i < n / 2) === (side === "left"))) idx.push(i); });
+        if (!idx.length) return;
+        var ys = spread(idx.map(Y), gap, m.t + gap / 2, m.t + ph - gap / 2);
+        var maxw = Math.max.apply(null, idx.map(function (i) { return recs[i].country.length; })) * cw;
+        var xc = side === "right" ? m.l + pw - maxw - 6 : m.l + maxw + 14;
+        idx.forEach(function (i, k) {
+          var r = recs[i], x0 = Math.min(X(r.median_all), X(r.median_without_flagged));
+          el("line", { x1: x0, y1: Y(i), x2: xc + (side === "right" ? -2 : 2), y2: ys[k], stroke: "var(--axis)", "stroke-width": 0.6, opacity: 0.7 }, svg);
+          el("text", { class: "name-label", x: xc + (side === "right" ? 3 : -3), y: ys[k] + fs * 0.35, "text-anchor": side === "right" ? "start" : "end", "font-weight": r.country === "Canada" ? 700 : 400 }, svg, r.country);
+        });
+      });
+      ch.attach(function (x, y) { return Math.max(0, Math.min(n - 1, Math.floor((y - m.t) / st))); },
+        function (cur, k) { return k === "ArrowDown" ? Math.min(n - 1, cur < 0 ? 0 : cur + 1) : k === "ArrowUp" ? Math.max(0, cur < 0 ? 0 : cur - 1) : k === "Escape" ? null : undefined; }, select, n);
+      if (ch.sel >= 0 && ch.sel < n) select(ch.sel); else ch.sel = -1;
+    }
+    function select(i) {
+      if (i === null || i === undefined || i < 0) { ch.sel = -1; band.setAttribute("visibility", "hidden"); ch.hideTip(); return; }
+      ch.sel = i; var r = recs[i];
+      band.setAttribute("y", geom.m.t + i * geom.st); band.setAttribute("visibility", "visible");
+      var lines = [r.country,
+        "Rows: " + int(r.rows_all) + " with all rows; " + int(r.rows_without_flagged) + " with flagged rows left out (" + int(r.rows_left_out) + " left out)",
+        "Median with all rows: " + num(r.median_all),
+        "Median with flagged rows left out: " + num(r.median_without_flagged) + (r.fewer_than_30_rows ? " (fewer than " + data.about.min_rows + " rows left)" : ""),
+        "Change in the median: " + (r.difference > 0 ? "+" : "") + num(r.difference),
+        uvLabel + ", currency not documented"];
+      ch.showTip(geom.X(Math.max(r.median_all, r.median_without_flagged)), geom.Y(i), lines);
+    }
+    chk.addEventListener("change", function () { ch.sel = -1; draw(); });
+    figs.push({ ch: ch, draw: draw }); draw();
+  })();
+
+  // ---- Figure 6: correlation heat map -------------------------------------------------------------------------------------
+  (function () {
+    var V = data.fig12_correlation_heat_map.variables, C = data.fig12_correlation_heat_map.cells, nv = V.length;
+    var names = V.map(function (v) { return v.name; }), cell = {};
+    C.forEach(function (c) { cell[c.row_variable + "|" + c.column_variable] = c; });
+    var neg = cv("--diverging-negative"), zero = cv("--diverging-zero"), pos = cv("--diverging-positive");
+    function rgb(h) { return [1, 3, 5].map(function (i) { return parseInt(h.substr(i, 2), 16); }); }
+    function mix(a, b, f) { a = rgb(a); b = rgb(b); return "rgb(" + a.map(function (v, i) { return Math.round(v + (b[i] - v) * f); }).join(",") + ")"; }
+    function colorOf(r) { return r < 0 ? mix(zero, neg, Math.min(1, -r)) : mix(zero, pos, Math.min(1, r)); }
+    var ui = names.indexOf("unit_value_kg"), outlined = {};
+    ["freight_per_kg", "unit_value_lag12"].forEach(function (nm) { var j = names.indexOf(nm); outlined[ui + "|" + j] = 1; outlined[j + "|" + ui] = 1; });
+    var ch = new Chart("chart-heat", "Correlation matrix of " + nv + " numeric columns, as a grid of colored cells, blue for negative and red for positive. Use the arrow keys to read one pair at a time.");
+    var geom, mark;
+    function draw() {
+      var W = Math.max(300, Math.floor(ch.box.clientWidth)), small = W < 520, fs = small ? 9 : 10.5;
+      var lw = small ? 112 : 190, bh = small ? 112 : 170, cb = small ? 42 : 58, top = 6;
+      var cs = Math.min(34, (W - lw - cb - 4) / nv), gw = cs * nv, H = top + gw + bh + 6;
+      geom = { lw: lw, top: top, cs: cs };
+      var svg = ch.begin(W, H, fs);
+      var maxc = Math.floor((lw - 8) / (fs * 0.54)), maxb = Math.floor((bh - 8) / (fs * 0.54));
+      for (var i = 0; i < nv; i++) for (var j = 0; j < nv; j++) {
+        var c = cell[names[i] + "|" + names[j]], x = lw + j * cs, y = top + i * cs;
+        el("rect", { x: x, y: y, width: cs, height: cs, fill: colorOf(c.r), stroke: "var(--bg)", "stroke-width": 0.6 }, svg);
+        if (cs >= 22 && i !== j && Math.abs(c.r) >= 0.2) el("text", { class: "cell-num", x: x + cs / 2, y: y + cs / 2 + fs * 0.35, "text-anchor": "middle", "font-size": fs - 2 }, svg, c.r.toFixed(2));
+      }
+      Object.keys(outlined).forEach(function (k) {
+        var p = k.split("|").map(Number);
+        el("rect", { x: lw + p[1] * cs + 1, y: top + p[0] * cs + 1, width: cs - 2, height: cs - 2, fill: "none", stroke: "var(--text)", "stroke-width": 2 }, svg);
+      });
+      V.forEach(function (v, i) {
+        el("text", { class: "tick-label", x: lw - 5, y: top + (i + 0.5) * cs + fs * 0.35, "text-anchor": "end" }, svg, trunc(v.short_label, maxc));
+        el("text", { class: "tick-label", transform: "translate(" + (lw + (i + 0.5) * cs + fs * 0.35) + "," + (top + gw + 6) + ") rotate(-90)", "text-anchor": "end" }, svg, trunc(v.short_label, maxb));
+      });
+      // color bar
+      var bx = lw + gw + 12, bw = small ? 9 : 12, by = top, bhh = Math.min(gw, 220), steps = 40;
+      for (var s = 0; s < steps; s++) {
+        var r = 1 - 2 * (s + 0.5) / steps;
+        el("rect", { x: bx, y: by + s * bhh / steps, width: bw, height: bhh / steps + 0.5, fill: colorOf(r) }, svg);
+      }
+      [1, 0.5, 0, -0.5, -1].forEach(function (v) {
+        var yy = by + (1 - v) / 2 * bhh;
+        el("line", { x1: bx + bw, x2: bx + bw + 3, y1: yy, y2: yy, stroke: "var(--axis)" }, svg);
+        el("text", { class: "tick-label", x: bx + bw + 5, y: yy + fs * 0.35 }, svg, String(v).replace("-", "\u2212"));
+      });
+      el("text", { class: "axis-title", x: bx, y: by - 1, "font-size": fs }, svg, "r");
+      mark = el("rect", { fill: "none", stroke: "var(--text)", "stroke-width": 2.5, visibility: "hidden", "pointer-events": "none" }, svg);
+      ch.attach(function (x, y) {
+        var j = Math.floor((x - lw) / cs), i = Math.floor((y - top) / cs);
+        return (i >= 0 && i < nv && j >= 0 && j < nv) ? { i: i, j: j } : null;
+      }, function (cur, k) {
+        var c = ch.sel && ch.sel !== -1 ? ch.sel : { i: 0, j: 0 };
+        if (k === "Escape") return null;
+        var d = { ArrowDown: [1, 0], ArrowUp: [-1, 0], ArrowRight: [0, 1], ArrowLeft: [0, -1] }[k];
+        if (!d) return undefined;
+        if (ch.sel === -1) return { i: 0, j: 0 };
+        return { i: Math.max(0, Math.min(nv - 1, c.i + d[0])), j: Math.max(0, Math.min(nv - 1, c.j + d[1])) };
+      }, select, nv);
+      if (ch.sel && ch.sel !== -1) select(ch.sel);
+    }
+    function select(p) {
+      if (!p) { ch.sel = -1; mark.setAttribute("visibility", "hidden"); ch.hideTip(); return; }
+      ch.sel = p; var c = cell[names[p.i] + "|" + names[p.j]];
+      mark.setAttribute("x", geom.lw + p.j * geom.cs); mark.setAttribute("y", geom.top + p.i * geom.cs);
+      mark.setAttribute("width", geom.cs); mark.setAttribute("height", geom.cs); mark.setAttribute("visibility", "visible");
+      var same = p.i === p.j;
+      ch.showTip(geom.lw + (p.j + 0.5) * geom.cs, geom.top + (p.i + 0.5) * geom.cs,
+        same ? [V[p.i].short_label, "Correlation of a column with itself: 1", "Rows: " + int(c.rows)] :
+        [V[p.i].short_label + " and " + V[p.j].short_label, "Correlation (r): " + (c.r.toFixed(2) === "-0.00" ? "0.00" : c.r.toFixed(2)).replace("-", "\u2212"), "Rows with both values: " + int(c.rows)]);
+    }
+    figs.push({ ch: ch, draw: draw }); draw();
+  })();
+
+  var lastW = {}, timer;
+  window.addEventListener("resize", function () {
+    clearTimeout(timer);
+    timer = setTimeout(function () {
+      figs.forEach(function (f) { var w = f.ch.box.clientWidth; if (w !== f.w) { f.w = w; f.draw(); } });
+    }, 120);
+  });
+  figs.forEach(function (f) { f.w = f.ch.box.clientWidth; });
+})();
+</script>
+
+<script>
+/* Explorer: unit value by country for a chosen garment and row set (hand-written; reads only the data block of this page) */
+(function () {
+  "use strict";
+  var data;
+  try { data = JSON.parse(document.getElementById("page-data").textContent); } catch (e) { return; }
+  var NS = (function () { var d = document.createElement("div"); d.innerHTML = "<svg></svg>"; return d.firstChild.namespaceURI; })();
+  function el(name, attrs, parent, text) {
+    var e = document.createElementNS(NS, name);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (text !== undefined) e.textContent = text;
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function num(v) { var a = Math.abs(v), d = a >= 100 ? 0 : (a >= 10 ? 1 : 2); return v.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d }); }
+  function int(v) { return v.toLocaleString("en-US"); }
+  function slug(s) { return String(s).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, ""); }
+  function trunc(s, m) { return s.length > m ? s.slice(0, m - 1) + "\u2026" : s; }
+  function spread(ys, gap, lo, hi) {
+    var idx = ys.map(function (_, i) { return i; }).sort(function (a, b) { return ys[a] - ys[b]; }), out = ys.slice(), k, i;
+    for (k = 0; k < idx.length; k++) { i = idx[k]; out[i] = Math.max(ys[i], k ? out[idx[k - 1]] + gap : lo); }
+    for (k = idx.length - 1; k >= 0; k--) { i = idx[k]; out[i] = Math.min(out[i], k < idx.length - 1 ? out[idx[k + 1]] - gap : hi); }
+    return out;
+  }
+  var MIN = data.about.min_rows, panel = {};
+  data.about.panel_countries.forEach(function (c) { panel[c] = true; });
+  var uvLabel = data.about.labels.unit_value_kg.replace(/\s*\(currency not documented\)/, "");
+  document.getElementById("explorer-records").textContent = int(data.explorer_by_country.length + data.explorer_overall.length);
+  var all = data.explorer_by_country.filter(function (r) { return r.rows > 0; });
+  var lo = Math.min.apply(null, all.map(function (r) { return r.q25; })) * 0.8, hi = Math.max.apply(null, all.map(function (r) { return r.q75; })) * 1.3;
+  if (!(lo > 0)) lo = 0.1;
+  var L0 = Math.log10(lo), L1 = Math.log10(hi);
+
+  var box = document.getElementById("chart-explorer"), body = document.getElementById("explorer-body"), empty = document.getElementById("explorer-empty");
+  var heading = document.getElementById("explorer-heading"), table = document.getElementById("explorer-table");
+  var garment = "All", rowset = "All rows", recs = [], sel = -1, svg, band, tip, geom;
+
+  function choose() {
+    var ov = data.explorer_overall.filter(function (o) { return o.garment_choice === garment && o.row_set === rowset; })[0];
+    recs = data.explorer_by_country.filter(function (r) { return r.garment_choice === garment && r.row_set === rowset && r.rows > 0; })
+      .sort(function (a, b) { return b.median - a.median; });
+    return ov;
+  }
+  function render() {
+    var ov = choose(), what = (garment === "All" ? "all garments" : garment) + ", " + (rowset === "All rows" ? "all rows" : "flagged rows left out");
+    sel = -1;
+    if (!ov || !ov.rows || !recs.length) {
+      body.hidden = true; empty.hidden = false; heading.textContent = "";
+      return;
+    }
+    body.hidden = false; empty.hidden = true;
+    heading.textContent = "Median unit value by country, " + what + ": from " + num(recs[recs.length - 1].median) + " per kg for " + recs[recs.length - 1].country + " to " + num(recs[0].median) + " for " + recs[0].country + ".";
+    drawChart(); drawTable(ov, what);
+  }
+
+  function drawChart() {
+    var n = recs.length;
+    box.innerHTML = "";
+    var W = Math.max(300, Math.floor(box.clientWidth)), small = W < 520, fs = small ? 10.5 : 11.5;
+    var m = { l: small ? 30 : 36, r: 24, t: 6, b: small ? 58 : 54 }, H = small ? 660 : 700, pw = W - m.l - m.r, ph = H - m.t - m.b, st = ph / n;
+    function X(v) { return m.l + (Math.log10(v) - L0) / (L1 - L0) * pw; }
+    function Y(i) { return m.t + (i + 0.5) * st; }
+    geom = { X: X, Y: Y, st: st, m: m, W: W, H: H };
+    svg = el("svg", { viewBox: "0 0 " + W + " " + H, role: "img", tabindex: "0", "font-size": fs,
+      "aria-label": "Dot plot of the median unit value of each of " + n + " supplier countries for the chosen garment and row set. Use the up and down arrow keys to read one country at a time." }, box);
+    band = el("rect", { x: m.l, width: pw, height: st, fill: "var(--grid)", opacity: 0.8, visibility: "hidden" }, svg);
+    var ticks = [];
+    for (var e = Math.floor(L0); e <= Math.ceil(L1); e++) [1, 3].forEach(function (k) { var v = Number((k * Math.pow(10, e)).toPrecision(6)); if (v >= lo && v <= hi) ticks.push(v); });
+    ticks.forEach(function (v) {
+      el("line", { class: "grid", x1: X(v), x2: X(v), y1: m.t, y2: m.t + ph }, svg);
+      el("text", { class: "tick-label", x: X(v), y: m.t + ph + fs + 5, "text-anchor": "middle" }, svg, v >= 1 ? int(v) : String(v));
+    });
+    el("line", { class: "axis-line", x1: m.l, x2: m.l + pw, y1: m.t + ph, y2: m.t + ph }, svg);
+    el("line", { class: "axis-line", x1: m.l, x2: m.l, y1: m.t, y2: m.t + ph }, svg);
+    var xt = el("text", { class: "axis-title", x: m.l + pw / 2, "text-anchor": "middle", y: m.t + ph + fs * 2 + 14 }, svg);
+    el("tspan", { x: m.l + pw / 2 }, xt, uvLabel); el("tspan", { x: m.l + pw / 2, dy: fs + 3 }, xt, "(currency not documented), log scale");
+    el("text", { class: "axis-title", transform: "translate(" + (fs + 2) + "," + (m.t + ph / 2) + ") rotate(-90)", "text-anchor": "middle" }, svg,
+       "Supplier country, from highest to lowest median (" + n + " countries)");
+    var order = recs.map(function (_, i) { return i; }).sort(function (a, b) { return ((panel[recs[a].country] ? 1 : 0) - (panel[recs[b].country] ? 1 : 0)) || (b - a); });
+    order.forEach(function (i) {
+      var r = recs[i], col = panel[r.country] ? "var(--color-country-panel)" : "var(--color-country-other)", few = r.fewer_than_30_rows;
+      if (few && !panel[r.country]) col = "var(--axis)";
+      el("line", { x1: X(r.q25), x2: X(r.q75), y1: Y(i), y2: Y(i), stroke: col, "stroke-width": panel[r.country] ? 2.2 : 1.6 }, svg);
+      el("circle", { cx: X(r.median), cy: Y(i), r: panel[r.country] ? 3.6 : 2.9, fill: few ? "var(--bg)" : col, stroke: col, "stroke-width": few ? 1.4 : 0 }, svg);
+    });
+    var named = {}; recs.forEach(function (r, i) { if (panel[r.country] || i < 5 || i >= n - 5) named[i] = true; });
+    var cw = fs * 0.58, gap = fs + 4;
+    ["right", "left"].forEach(function (side) {
+      var idx = Object.keys(named).map(Number).filter(function (i) { return (i >= n / 2) === (side === "right"); });
+      if (!idx.length) return;
+      var ys = spread(idx.map(Y), gap, m.t + gap / 2, m.t + ph - gap / 2);
+      var maxw = Math.max.apply(null, idx.map(function (i) { return recs[i].country.length; })) * cw;
+      var xc = side === "right" ? m.l + pw - maxw - 6 : m.l + maxw + 14;
+      idx.forEach(function (i, k) {
+        var r = recs[i], bold = panel[r.country] || i === 0 || i === n - 1;
+        el("line", { x1: X(r.median), y1: Y(i), x2: xc, y2: ys[k], stroke: panel[r.country] ? "var(--color-country-panel)" : "var(--color-country-other)", "stroke-width": 0.7 }, svg);
+        el("text", { class: "name-label", x: xc + (side === "right" ? 3 : -3), y: ys[k] + fs * 0.35, "text-anchor": side === "right" ? "start" : "end", "font-weight": bold ? 700 : 400 }, svg, r.country);
+      });
+    });
+    tip = document.createElement("div"); tip.className = "tip"; tip.hidden = true; tip.setAttribute("aria-hidden", "true"); box.appendChild(tip);
+    function rowAt(ev) { var rc = svg.getBoundingClientRect(); var y = (ev.clientY - rc.top) * (H / rc.height); return Math.max(0, Math.min(n - 1, Math.floor((y - m.t) / st))); }
+    svg.addEventListener("pointermove", function (ev) { select(rowAt(ev)); });
+    svg.addEventListener("pointerdown", function (ev) { select(rowAt(ev)); });
+    svg.addEventListener("pointerleave", function (ev) { if (ev.pointerType === "mouse") select(-1); });
+    svg.addEventListener("keydown", function (ev) {
+      if (ev.key === "ArrowDown") { select(sel < 0 ? 0 : Math.min(n - 1, sel + 1)); ev.preventDefault(); }
+      else if (ev.key === "ArrowUp") { select(sel < 0 ? 0 : Math.max(0, sel - 1)); ev.preventDefault(); }
+      else if (ev.key === "Escape") select(-1);
+    });
+  }
+  function select(i) {
+    sel = i;
+    if (i < 0) { band.setAttribute("visibility", "hidden"); tip.hidden = true; return; }
+    var r = recs[i];
+    band.setAttribute("y", geom.m.t + i * geom.st); band.setAttribute("visibility", "visible");
+    tip.innerHTML = "";
+    var lines = [r.country, "Rank by median: " + (i + 1) + " of " + recs.length + " (1 = highest)",
+      "Median " + uvLabel.charAt(0).toLowerCase() + uvLabel.slice(1) + ": " + num(r.median) + " (currency not documented)",
+      "Middle half (25th to 75th percentile): " + num(r.q25) + " to " + num(r.q75), "Rows: " + int(r.rows)];
+    if (r.fewer_than_30_rows) lines.push("Fewer than " + MIN + " rows, so read with care");
+    if (panel[r.country]) lines.push("One of the " + data.about.panel_countries.length + " panel countries");
+    lines.forEach(function (l, k) { var d = document.createElement(k ? "div" : "b"); d.textContent = l; tip.appendChild(d); });
+    tip.hidden = false;
+    var s = box.clientWidth / geom.W, px = geom.X(r.median) * s, py = geom.Y(i) * s, tw = tip.offsetWidth, th = tip.offsetHeight;
+    var left = px + 14; if (left + tw > box.clientWidth) left = px - tw - 14; if (left < 0) left = 0;
+    tip.style.left = left + "px"; tip.style.top = Math.max(0, Math.min(box.clientHeight - th, py - th / 2)) + "px";
+  }
+
+  function drawTable(ov, what) {
+    function cell(tag, text, cls) { var c = document.createElement(tag); c.textContent = text; if (cls) c.className = cls; return c; }
+    function row(cells) { var r = document.createElement("tr"); cells.forEach(function (c) { r.appendChild(c); }); return r; }
+    var few = recs.filter(function (r) { return r.fewer_than_30_rows; }).length;
+    table.innerHTML = "";
+    var cap = document.createElement("caption"); cap.className = "sr-only"; cap.textContent = "Summary for " + what; table.appendChild(cap);
+    var th = document.createElement("thead"); th.appendChild(row([cell("th", "Item"), cell("th", "Median per kg", "num"), cell("th", "Rows", "num")])); table.appendChild(th);
+    var tb = document.createElement("tbody");
+    tb.appendChild(row([cell("td", "All selected rows (" + what + ")"), cell("td", num(ov.median), "num"), cell("td", int(ov.rows), "num")]));
+    tb.appendChild(row([cell("td", "Countries shown" + (few ? " (" + few + " with fewer than " + MIN + " rows)" : "")), cell("td", String(recs.length), "num"), cell("td", int(recs.reduce(function (s, r) { return s + r.rows; }, 0)), "num")]));
+    function group(title, list) {
+      var g = document.createElement("tr"); g.className = "group"; var c = cell("th", title); c.colSpan = 3; g.appendChild(c); tb.appendChild(g);
+      list.forEach(function (r) { tb.appendChild(row([cell("td", r.country + (r.fewer_than_30_rows ? " (fewer than " + MIN + " rows)" : "")), cell("td", num(r.median), "num"), cell("td", int(r.rows), "num")])); });
+    }
+    group("Five highest country medians", recs.slice(0, 5));
+    group("Five lowest country medians", recs.slice(-5).reverse());
+    table.appendChild(tb);
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll('input[name="ex-garment"], input[name="ex-rows"]'), function (inp) {
+    inp.addEventListener("change", function () {
+      if (inp.name === "ex-garment") garment = inp.value; else rowset = inp.value;
+      render();
+    });
+  });
+  render();
+  var lastW = box.clientWidth, timer;
+  window.addEventListener("resize", function () {
+    clearTimeout(timer);
+    timer = setTimeout(function () { if (!body.hidden && box.clientWidth !== lastW) { lastW = box.clientWidth; var keep = sel; drawChart(); if (keep >= 0) select(keep); } }, 120);
+  });
 })();
 </script>
 </body>
