@@ -2,6 +2,8 @@
 
 **Interactive report:** https://sampearson123.github.io/buan314-370-project-pearson/
 
+**Postmortem on working with the AI assistant:** [documentation/postmortem.md](documentation/postmortem.md)
+
 **Author:** Sam Pearson
 **Course:** BUAN 314-370, University of San Diego
 **Language:** R (RStudio)
