@@ -159,7 +159,7 @@ fig_wrap <- function(text, width) strwrap(text, width = width)
 #   yat / ylabels : the same for the vertical axis
 fig_plot <- function(xlim, ylim, xlab, ylab, title, caption,
                      log = "", xat = NULL, xlabels = NULL, yat = NULL, ylabels = NULL,
-                     xgrid = TRUE, ygrid = TRUE, yaxis = TRUE, top_extra = 0) {
+                     xgrid = TRUE, ygrid = TRUE, yaxis = TRUE, top_extra = 0, left_extra = 0) {
   if (missing(title) || missing(caption)) stop("Every figure needs a title and a caption.")
   # make room for however many lines the title, horizontal axis label and caption need
   tl <- fig_wrap(title, 70)
@@ -169,6 +169,8 @@ fig_plot <- function(xlim, ylim, xlab, ylab, title, caption,
   m[1] <- 3.3 + (length(xl) - 1) * 1.15 + 1.1 + (0.2 + 0.19 * length(cl)) / par("csi")
   # top_extra: extra inches above the plot, for a legend placed between the title and the plot
   m[3] <- (0.25 + 0.25 * length(tl) + 0.15 + top_extra) / par("csi")
+  # left_extra: extra lines of room on the left for wide tick labels (for example 250,000)
+  m[2] <- m[2] + left_extra
   par(mar = m)
   plot(NA, xlim = xlim, ylim = ylim, log = log, axes = FALSE, xlab = "", ylab = "",
        xaxs = "r", yaxs = "r")
@@ -189,7 +191,7 @@ fig_plot <- function(xlim, ylim, xlab, ylab, title, caption,
   # vertical axis label: first line outermost, so it reads bottom to top, left to right
   yl <- fig_wrap(ylab, 30)
   for (i in seq_along(yl)) {
-    mtext(yl[i], side = 2, line = 3.5 + (length(yl) - i) * 1.15, las = 0,
+    mtext(yl[i], side = 2, line = 3.5 + left_extra + (length(yl) - i) * 1.15, las = 0,
           cex = 1, col = fig_style$text)
   }
   # title: states the finding, left-aligned with the left edge of the figure, wrapped

@@ -1,0 +1,10 @@
+item,value
+rows_in_file,16656
+rows_left_out,3780
+rows_used,12876
+estimates,123
+r_squared,0.15832575754343858
+adjusted_r_squared,0.1502739848170448
+rmse_target_units,3399.905429456058
+residual_standard_error,3416.261771752189
+countries_with_rows_used,121

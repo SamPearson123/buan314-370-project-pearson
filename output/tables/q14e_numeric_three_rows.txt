@@ -1,0 +1,36 @@
+Three rows worked out step by step from the fitted equation (rows chosen with set.seed(314)).
+
+Row 1 (row 1235 of the processed file, 2024-07-01)
+  Predictor values: country_name = NICARAGUA; unit_value_lag12 = 12.1398; garment = Trousers
+  Intercept                              = -151.219
+  Country term (NICARAGUA)  = 4.61191
+  unit_value_lag12 term: 0.0954200 x 12.1398 = 1.15838
+  Garment term (Trousers) = 316.157
+  Prediction = -151.219 + 4.61191 + 1.15838 + 316.157 = 170.709
+  Prediction from R's predict()          = 170.709
+  Actual unit_value_kg                   = 22.5758
+  Actual minus prediction                = -148.133
+
+Row 2 (row 1703 of the processed file, 2024-06-01)
+  Predictor values: country_name = DOMINICAN REPUBLIC; unit_value_lag12 = 8.05496; garment = T-shirts
+  Intercept                              = -151.219
+  Country term (DOMINICAN REPUBLIC)  = 9.55322
+  unit_value_lag12 term: 0.0954200 x 8.05496 = 0.768604
+  Garment term (T-shirts, the comparison garment) = 0.00000
+  Prediction = -151.219 + 9.55322 + 0.768604 + 0.00000 = -140.897
+  Prediction from R's predict()          = -140.897
+  Actual unit_value_kg                   = 7.79995
+  Actual minus prediction                = 148.697
+
+Row 3 (row 8520 of the processed file, 2022-04-01)
+  Predictor values: country_name = GREECE; unit_value_lag12 = 127.889; garment = Trousers
+  Intercept                              = -151.219
+  Country term (GREECE)  = 183.044
+  unit_value_lag12 term: 0.0954200 x 127.889 = 12.2032
+  Garment term (Trousers) = 316.157
+  Prediction = -151.219 + 183.044 + 12.2032 + 316.157 = 360.185
+  Prediction from R's predict()          = 360.185
+  Actual unit_value_kg                   = 778.167
+  Actual minus prediction                = 417.981
+
+Largest gap between the by-hand prediction and R's predict(): 0
