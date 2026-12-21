@@ -1,0 +1,4 @@
+case,country_name,garment,unit_value_lag12,rows_used_for_country,pred_unit_value_kg,pred_probability_rise_5pct,flag,note
+Case 1,MEXICO,Trousers,157.49,186,470.04970222759005,0.47661036563442444,inside the range seen in the data,Mexico trousers at about its median (157.49)
+Case 2,CHINA,T-shirts,10.47,186,-150.21972641022103,0.2336056050456314,inside the range seen in the data,China T-shirts at a low value (10.47)
+Case 3,VIETNAM,T-shirts,500000,186,47566.76209126277,-2.569784396927018,"OUTSIDE THE DATA: unit_value_lag12 = 500,000 is outside the range seen (0.657895 to 245002.)","Vietnam T-shirts with a very large value a year earlier (500,000), chosen to test the range flag"

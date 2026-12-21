@@ -1,0 +1,4 @@
+row,Actual no,Actual yes,Sum
+Predicted no (below 0.5),6132,4354,10486
+Predicted yes (0.5 or more),1076,1314,2390
+Sum,7208,5668,12876

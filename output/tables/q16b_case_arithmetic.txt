@@ -1,0 +1,17 @@
+Arithmetic for Case 1: country MEXICO, garment Trousers, unit_value_lag12 = 157.490
+
+Numeric model (unit_value_kg, assumed USD per kg):
+  Intercept                          = -151.219
+  Country term (MEXICO)  = 290.083
+  unit_value_lag12 term: 0.0954200 x 157.490 = 15.0277
+  Garment term (Trousers) = 316.157
+  Prediction = -151.219 + 290.083 + 15.0277 + 316.157 = 470.050
+  From R's predict()                 = 470.050
+
+Yes/no model (probability that rise_5pct = 1):
+  Intercept                          = 0.233666
+  Country term (MEXICO)  = 0.216469
+  unit_value_lag12 term: -5.78979e-06 x 157.490 = -0.000911834
+  Garment term (Trousers) = 0.0273872
+  Probability = 0.233666 + 0.216469 + -0.000911834 + 0.0273872 = 0.476610
+  From R's predict()                 = 0.476610
