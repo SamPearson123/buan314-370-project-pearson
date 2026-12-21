@@ -20,6 +20,14 @@ Draft written by Claude at the student's request on 2026-12-21, from `documentat
 |  The static report in LaTeX | The upload compiled to 19 pages with no errors (#92); the number audit recomputed 148 of 205 numbers (#99, 2026-12-21). | You compiled in Overleaf and sent the log with three BibTeX warnings (#93), and told me to fix the problems that could be fixed (#94). The audit listed two misleading items: the counts of predictions outside 0 to 1 and "a thousand USD" (#91). | #91 and #93 (2026-12-21). | Yes, with the number audit, which found two misleading items (#91), and the Overleaf compile, which showed three BibTeX warnings (#93). |
 |  Preparing the presentation | A 19-slide outline adding up to 1,200 seconds (#111) and 29 cue numbers all found in the report (#113, 2026-12-21). | You had to ask for the outline file and then for the slides (#112, #114). | #113 (2026-12-21). | Yes. All 29 numbers in the cue phrases were found in the report (#113). |
 
+## Why all fifteen answers are Yes
+
+I answered Yes for all fifteen tasks because of what the log shows happened to the problems in the table. Thirteen tasks have a recorded problem; tasks 1, 3 and 4 have none. Each of those problems was found by a check before the project ended: a recount (#49), my own run on my computer (#86, #102), the fresh-copy test (#89), the number audit (#91) or the Overleaf compile (#93). Most were fixed in the same session: #15 led to #16 and #17, the counts in #91 were changed in #94, and the master script was changed after #86. The checks at the end passed: the page audit found 0 mismatched numbers (#106), the page checkpoint was met (#110), and the report compiled to 19 pages with no errors (#92).
+
+The Yes is not unconditional. In the rating column for most tasks I wrote what I would check first: sources it cannot open (task 5), every number it drafts (task 8), each figure on real data (task 9), my own interpretation sentences (task 11), and a run on my own machine and from a fresh copy (task 13).
+
+Two items in the record are not fixed. Seven provenance items stayed UNVERIFIED (#21), and sentence 7 of the interpretation draft still has the "holding fixed" problem (#81, #82, #83). The ratings are all the same because I would use the assistant again for each task with the checks above, not because every task went equally well.
+
 ## The six answers
 
 **1. Where was the assistant the strongest partner, and what about that task made it so?**
